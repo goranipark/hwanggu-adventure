@@ -174,7 +174,8 @@ async function processBg(raw, item) {
     sh = img.height;
     sw = Math.round(sh * ratio);
   }
-  const c = shrink(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, w, h2);
+  // top이면 위쪽 띠를 쓴다(계기판의 금색 테두리와 못이 남게).
+  const c = shrink(img, (img.width - sw) / 2, item.top ? 0 : (img.height - sh) / 2, sw, sh, w, h2);
   return quantize(c, 28, item.palette);
 }
 
@@ -277,6 +278,12 @@ async function processAndSave(job, raw) {
     const pal = [...(regionPalette(ch.region)), ...CH_PALETTE];
     const c = await processSprite(raw, { height: ch.height, palette: pal });
     await saveCanvas(`ch/ch_${ch.id}_${job.state}.png`, c, raw);
+  } else if (job.type === 'ui') {
+    const u = plan.ui.find((i) => i.id === job.id);
+    const c = u.opaque
+      ? await processBg(raw, { size: u.size, top: u.top, palette: data.uiPalette })
+      : await processSprite(raw, { box: u.size, palette: [...data.uiPalette, '#1A1420'] });
+    await saveCanvas(u.file, c, raw);
   } else if (job.type === 'item') {
     const it = plan.items.find((i) => i.id === job.id);
     const c = await processSprite(raw, { box: it.size, palette: [...regionPalette(it.region), '#1A1420'] });

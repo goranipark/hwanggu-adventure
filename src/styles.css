@@ -807,3 +807,133 @@ body {
   font-size: 22px;
   z-index: 50;
 }
+
+/* ---- 나무 계기판 하단 UI (assets/ui 그림 4장이 모두 있을 때만) ---- */
+.icon-btn .btn-icon {
+  display: none;
+}
+
+.hud.themed .icon-btn {
+  background: none;
+  border: none;
+  overflow: visible;
+}
+
+.hud.themed .icon-btn .btn-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.hud.themed .icon-btn .btn-text {
+  display: none;
+}
+
+/* 라니 버튼: 둥근 나무 받침 위에 라니 */
+.hud.themed .icon-btn.rani {
+  background: #8a5a32;
+  border: calc(var(--s) * 2px) solid #e8c170;
+  border-radius: 50%;
+  box-shadow: 0 0 0 calc(var(--s) * 1px) #1a1420;
+}
+
+.hud.themed .icon-btn.rani .btn-icon {
+  width: 80%;
+  height: 90%;
+  margin: 5% auto 0;
+}
+
+/* 마우스를 올리면 살짝 떠오르고 이름표가 위에 뜬다 */
+.hud.themed .icon-btn:hover,
+.hud.themed .icon-btn:focus-visible {
+  transform: translateY(calc(var(--s) * -1px));
+  filter: brightness(1.15) drop-shadow(0 0 calc(var(--s) * 1px) #ffd34e);
+}
+
+.hud.themed .icon-btn:hover::after,
+.hud.themed .icon-btn:focus-visible::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, calc(var(--s) * -2px));
+  padding: 0 calc(var(--s) * 3px);
+  white-space: nowrap;
+  font-size: 22px;
+  color: #f4f1e8;
+  background: #5a3a22;
+  border: calc(var(--s) * 1px) solid #e8c170;
+  text-shadow: var(--outline);
+  pointer-events: none;
+}
+
+.hud.themed .icon-btn:active {
+  transform: translateY(calc(var(--s) * 1px));
+}
+
+/* 물건 칸: 천 주머니 */
+.hud.themed .slot {
+  border: none;
+  background: var(--slot-img) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* 구슬 칸: 나무판에 파인 동그란 홈, 얻으면 지역 색으로 빛남 */
+.hud.themed .orb {
+  border: calc(var(--s) * 1px) solid #1a1420;
+  background: #3b2416;
+  box-shadow: inset calc(var(--s) * 1px) calc(var(--s) * 1px) 0 #1a1420;
+}
+
+.hud.themed .orb.got {
+  border-color: #ffd34e;
+  box-shadow: 0 0 calc(var(--s) * 2px) #ffd34e;
+}
+
+/* 나무 계기판에서는 수첩 그림이 반짝인다 */
+.hud.themed .notebook.flash {
+  animation: notebook-glow 1s steps(2, end) 1;
+}
+
+@keyframes notebook-glow {
+  50% {
+    filter: brightness(1.4) drop-shadow(0 0 calc(var(--s) * 2px) #ffd34e);
+  }
+}
+
+/* 나무 계기판에서 고른 물건: 굵은 노란 테두리와 빛 */
+.hud.themed .inv-item.selected {
+  outline: calc(var(--s) * 2px) solid #ffd34e;
+  outline-offset: calc(var(--s) * -1px);
+  box-shadow: 0 0 calc(var(--s) * 3px) #ffd34e;
+  transform: translateY(calc(var(--s) * -1px));
+}
+
+/* 화면 구석 버튼도 나무 팻말로 */
+.hud.themed .corner-btn {
+  background: #5a3a22;
+  border-color: #e8c170;
+  box-shadow: 0 0 0 calc(var(--s) * 1px) #1a1420;
+}
+
+/* 나무 계기판일 때 대화·결투 선택지: 나무판 위의 팻말 */
+.ui-wood .choices {
+  background: transparent;
+  border-top: none;
+}
+
+.ui-wood .choice {
+  background: #5a3a22;
+  border: calc(var(--s) * 1px) solid #e8c170;
+  box-shadow: 0 0 0 calc(var(--s) * 1px) #1a1420;
+  text-shadow: var(--outline);
+}
+
+.ui-wood .choice:hover,
+.ui-wood .choice:focus-visible {
+  background: #8a5a32;
+  border-color: #ffd34e;
+}

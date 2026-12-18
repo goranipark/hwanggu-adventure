@@ -3,6 +3,7 @@
 // 물건은 주민에게 끌어다 놓거나, 눌러서 고른 뒤 주민을 눌러서 쓴다(터치패드용).
 import { el, place } from '../engine/screen.js';
 import { REGION } from '../engine/palette.js';
+import { UI_IMAGES } from '../engine/scene.js';
 
 const DRAG_START_PX = 6;
 
@@ -16,10 +17,12 @@ export class Hud {
     this.corner = el('div', 'hud');
     overlay.append(this.root, this.corner);
 
-    this.sniffBtn = this.button(this.root, ui.sniff, [4, 140, 36, 36]);
-    this.raniBtn = this.button(this.root, ui.rani, [44, 140, 36, 36]);
-    this.notebookBtn = this.button(this.root, ui.notebook, [272, 140, 44, 36]);
+    this.sniffBtn = this.iconButton(ui.sniff, [4, 140, 36, 36], 'assets/ui/ui_sniff.png');
+    this.raniBtn = this.iconButton(ui.rani, [44, 140, 36, 36], 'assets/ch/ch_rani_idle.png');
+    this.raniBtn.classList.add('rani');
+    this.notebookBtn = this.iconButton(ui.notebook, [272, 140, 44, 36], 'assets/ui/ui_notebook.png');
     this.notebookBtn.classList.add('notebook');
+    this.loadTheme();
 
     // 물건 칸 5개: (88,144)부터 28×28, 간격 2
     this.slots = [];
@@ -63,6 +66,40 @@ export class Hud {
     place(btn, rect);
     parent.append(btn);
     return btn;
+  }
+
+  // 그림 버튼: 그림이 있으면 그림(이름은 마우스를 올리면 뜸), 없으면 지금처럼 글자 버튼
+  iconButton(text, rect, src) {
+    const btn = this.button(this.root, '', rect, 'icon-btn');
+    btn.setAttribute('aria-label', text);
+    btn.dataset.label = text;
+    const img = el('img', 'btn-icon');
+    img.alt = '';
+    img.src = import.meta.env.BASE_URL + src;
+    btn.append(img, el('span', 'btn-text', text));
+    return btn;
+  }
+
+  // UI 그림 4장이 모두 있으면 나무 계기판 모양으로 바꾼다. 하나라도 없으면 원래 남색·금색 UI.
+  loadTheme() {
+    const base = import.meta.env.BASE_URL;
+    const load = (p) =>
+      new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = base + p;
+      });
+    Promise.all(UI_IMAGES.map(load))
+      .then(() => {
+        this.root.style.setProperty('--slot-img', `url(${base}assets/ui/ui_slot.png)`);
+        this.root.classList.add('themed');
+        this.corner.classList.add('themed');
+        this.root.parentElement?.classList.add('ui-wood');
+      })
+      .catch(() => {
+        // 그림이 없으면 글자 버튼 그대로 둔다.
+      });
   }
 
   update(state, settings) {

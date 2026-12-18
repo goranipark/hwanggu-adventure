@@ -145,6 +145,33 @@ export function itemPrompt(id, withStyleRef) {
     .join('\n');
 }
 
+// 하단 UI: 나무 계기판과 그림 버튼(장난감 같은 고전 어린이 어드벤처 느낌)
+export const UI_PALETTE = ['#3B2416', '#5A3A22', '#8A5A32', '#B9814A', '#E0B070', '#E8C170', '#FFD34E', '#F4F1E8', '#C9B48A', '#7A8A4A', '#D23C3C', '#1A1420'];
+
+const UI_DESC = {
+  ui_panel:
+    'a long horizontal wooden control board made of warm brown planks with visible wood grain, rounded golden brass nails at the corners and along the top edge, a thin gold trim line along the top, chunky and toy-like like a cozy treehouse dashboard. The board fills the ENTIRE image edge to edge with no background, no objects, no buttons, no holes, just the plain board',
+  ui_sniff:
+    'a cute cartoon dog nose icon seen from the front: a BIG rounded upside-down triangle nose in medium chocolate brown (not black) that fills about 80 percent of a round light-tan wooden coin with a thin golden rim, two large clearly separated dark nostrils, a big white shine spot on top, a few short sniff motion lines above it. Very bold simple shapes readable at 32 pixels',
+  ui_notebook:
+    'a small closed hardcover notebook with a warm red cover, a cream page edge, a yellow ribbon bookmark hanging out and a gold star sticker on the cover, slightly tilted, friendly and readable at 36 pixels',
+  ui_slot:
+    'an empty square pocket sewn from beige burlap cloth with brown dashed stitches around the edge and slightly darker inside, seen straight on, nothing inside it'
+};
+
+export function uiPrompt(id, withStyleRef) {
+  const panel = id === 'ui_panel';
+  return [
+    withStyleRef ? 'The attached image is the style reference. Use exactly the same pixel art style.' : '',
+    `${STYLE_TAIL}, game user interface piece.`,
+    `Object: ${UI_DESC[id]}.`,
+    `Limited palette built around these colors: ${UI_PALETTE.join(', ')}.`,
+    panel ? '' : `1-pixel dark outline ${OUTLINE}. Background: perfectly flat solid magenta #FF00FF, no shadow. Do not use magenta in the object. No text.`
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 // 게임 데이터에서 만들 그림 목록을 뽑는다.
 export function buildPlan() {
   const scenes = readJson('scenes.json').scenes;
@@ -191,5 +218,12 @@ export function buildPlan() {
     size: [16, 16]
   }));
 
-  return { backgrounds, characters, items: itemList };
+  const ui = [
+    { kind: 'ui', id: 'ui_panel', file: 'ui/ui_panel.png', label: '하단 계기판', size: [320, 44], opaque: true, top: true, aspect: '21:9' },
+    { kind: 'ui', id: 'ui_sniff', file: 'ui/ui_sniff.png', label: '킁킁 버튼', size: [36, 36], aspect: '1:1' },
+    { kind: 'ui', id: 'ui_notebook', file: 'ui/ui_notebook.png', label: '수첩 버튼', size: [44, 36], aspect: '4:3' },
+    { kind: 'ui', id: 'ui_slot', file: 'ui/ui_slot.png', label: '물건 칸', size: [28, 28], aspect: '1:1' }
+  ];
+
+  return { backgrounds, characters, items: itemList, ui };
 }

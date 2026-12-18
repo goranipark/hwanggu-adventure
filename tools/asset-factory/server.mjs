@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ROOT, buildPlan, bgPrompt, sheetPrompt, statePrompt, itemPrompt } from './catalog.mjs';
+import { ROOT, buildPlan, bgPrompt, sheetPrompt, statePrompt, itemPrompt, uiPrompt, UI_PALETTE } from './catalog.mjs';
 
 const HERE = import.meta.dirname;
 // 시험할 때는 ASSET_OUT·ASSET_TARGET으로 다른 폴더에 쓰게 할 수 있다.
@@ -83,6 +83,11 @@ function jobSpec(job, state, plan) {
   }
   if (job.type === 'item') {
     return { prompt: itemPrompt(job.id, Boolean(style)), refs: style ? [style] : [], aspect: '1:1', name: job.id };
+  }
+  if (job.type === 'ui') {
+    const u = plan.ui.find((x) => x.id === job.id);
+    if (!u) throw new Error(`모르는 UI: ${job.id}`);
+    return { prompt: uiPrompt(job.id, Boolean(style)), refs: style ? [style] : [], aspect: u.aspect, name: job.id };
   }
   throw new Error(`모르는 종류: ${job.type}`);
 }
@@ -168,7 +173,7 @@ async function readBody(req) {
 }
 
 // 저장할 수 있는 곳: public/assets/{bg,ch,item}/ 아래, 파일 이름 규칙대로
-const SAVE_RE = /^(bg\/bg_[a-z]+_\d{2}|ch\/ch_[a-z]+_(idle|blink|talk|hit|walk_[1-4])|item\/item_[a-z_]+)\.png$/;
+const SAVE_RE = /^(bg\/bg_[a-z]+_\d{2}|ch\/ch_[a-z]+_(idle|blink|talk|hit|walk_[1-4])|item\/item_[a-z_]+|ui\/ui_[a-z]+)\.png$/;
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -185,12 +190,13 @@ const server = http.createServer(async (req, res) => {
         for (const b of plan.backgrounds) files[b.file] = exists(b.file);
         for (const c of plan.characters) for (const s of c.states) files[`ch/ch_${c.id}_${s}.png`] = exists(`ch/ch_${c.id}_${s}.png`);
         for (const it of plan.items) files[it.file] = exists(it.file);
+        for (const u of plan.ui) files[u.file] = exists(u.file);
         // 지금까지 만든 원본 그림 목록(후보 고르기·다시 보기에 쓴다)
         const raws = {};
         for (const sub of fs.existsSync(RAW) ? fs.readdirSync(RAW) : []) {
           raws[sub] = fs.readdirSync(path.join(RAW, sub)).sort().map((f) => `/output/raw/${sub}/${f}`);
         }
-        return send(res, 200, { plan, state: loadState(), files, raws, model: MODEL, cost: COST, dry: DRY, made, max: MAX_IMAGES });
+        return send(res, 200, { plan, uiPalette: UI_PALETTE, state: loadState(), files, raws, model: MODEL, cost: COST, dry: DRY, made, max: MAX_IMAGES });
       }
       return send(res, 404, { error: '없음' });
     }

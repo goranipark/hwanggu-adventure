@@ -21,6 +21,9 @@ export function fxPath(scene, h) {
   return `assets/fx/fx_${sceneCode(scene)}_${h.id}.png`;
 }
 
+// 하단 UI 그림(나무 계기판·그림 버튼·물건 칸)
+export const UI_IMAGES = ['panel', 'sniff', 'notebook', 'slot'].map((n) => `assets/ui/ui_${n}.png`);
+
 // 게임에 쓰는 그림 파일 목록(시작할 때 미리 불러오기용)
 export function allImagePaths(data) {
   const paths = [];
@@ -37,6 +40,7 @@ export function allImagePaths(data) {
     }
   }
   for (const it of data.puzzles.items) paths.push(`assets/item/${it.id}.png`);
+  paths.push(...UI_IMAGES);
   return paths;
 }
 

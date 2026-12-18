@@ -1,6 +1,6 @@
 // 게임 전체 흐름: 시작 화면 → 장면 이동(황구 걷기 → 장면 밀어 넣기), 대화, 물건, 저장
 import { drawScene, FX_TIME, SCENE_W, SCENE_H, allImagePaths } from './engine/scene.js';
-import { preloadImages } from './engine/assets.js';
+import { preloadImages, getImage } from './engine/assets.js';
 import { Hotspots } from './engine/hotspots.js';
 import { UI } from './engine/palette.js';
 import { Hud } from './ui/hud.js';
@@ -619,11 +619,16 @@ export class Game {
       ctx.fillRect(0, 0, SCENE_W, SCENE_H);
     }
 
-    // 7층 하단 UI 바탕 (버튼과 글씨는 HTML)
-    ctx.fillStyle = UI.bg;
-    ctx.fillRect(0, SCENE_H, SCENE_W, 180 - SCENE_H);
-    ctx.fillStyle = UI.gold;
-    ctx.fillRect(0, SCENE_H, SCENE_W, 1);
+    // 7층 하단 UI 바탕 (버튼과 글씨는 HTML). 나무 계기판 그림이 있으면 그림으로.
+    const panel = getImage('assets/ui/ui_panel.png');
+    if (panel) {
+      ctx.drawImage(panel, 0, SCENE_H);
+    } else {
+      ctx.fillStyle = UI.bg;
+      ctx.fillRect(0, SCENE_H, SCENE_W, 180 - SCENE_H);
+      ctx.fillStyle = UI.gold;
+      ctx.fillRect(0, SCENE_H, SCENE_W, 1);
+    }
 
     if (this.mode !== 'slide' && !this.duel) this.hotspots.update(player);
   }
