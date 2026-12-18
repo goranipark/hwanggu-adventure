@@ -507,6 +507,30 @@ export class Game {
   }
 
   // 대사를 띄울 자리(말하는 캐릭터 머리 위, 논리 좌표)
+  // 결투 무대에 그려진 황구·라니·상대의 자리 [x, y, 너비, 높이] (논리 좌표, 그림 크기 기준)
+  duelBodies() {
+    const size = (sprite, w, h) => {
+      const img = getImage(`assets/ch/${sprite}_idle.png`);
+      return img ? [img.width, img.height] : [w, h];
+    };
+    const { x, y } = DUEL_PLAYER;
+    const [hw, hh] = size('ch_hwanggu', 28, 40);
+    const [rw, rh] = size('ch_rani', 20, 32);
+    const o = this.duel.opponent;
+    const [ow, oh] = size(o.sprite, o.rect[2], o.rect[3]);
+    return [
+      [x - hw / 2, y - hh, hw, hh],
+      [x - 26 - rw / 2, y - rh, rw, rh],
+      [o.rect[0] + (o.rect[2] - ow) / 2, o.rect[1] + o.rect[3] - oh, ow, oh]
+    ];
+  }
+
+  // 결투 무대에서 황구 오른쪽 끝과 상대 왼쪽 끝 사이의 빈 가로 구간 [왼쪽, 오른쪽] (논리 좌표)
+  duelGap() {
+    const [hwanggu, , opponent] = this.duelBodies();
+    return [Math.ceil(hwanggu[0] + hwanggu[2]) + 2, Math.floor(opponent[0]) - 2];
+  }
+
   anchorOf(speaker) {
     // 퍼즐 창이 열려 있으면 라니는 하단의 라니 버튼에서 말한다(창 속 카드를 가리지 않게).
     if (speaker === 'rani' && this.puzzle?.isOpen) return [62, 140];

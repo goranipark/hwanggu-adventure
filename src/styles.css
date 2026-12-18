@@ -756,6 +756,10 @@ body {
   overflow: hidden;
 }
 
+.find.wide {
+  width: 100%;
+}
+
 .find.night {
   background: #0b1030;
 }
@@ -787,9 +791,23 @@ body {
 }
 
 .spot-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   color: #1a1420;
   background: #e9e4d8;
   border: 2px solid #1a1420;
+}
+
+/* 찾기 칸 글자: 띄어쓰기에서만 줄을 바꾼다. 크기는 types.js의 fitLabel이 칸에 맞춘다. */
+.spot-label {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.1;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
 }
 
 .spot-star {

@@ -267,11 +267,22 @@ function match(v) {
   };
 }
 
+// 찾기 칸 글자 맞추기: 띄어쓰기에서만 줄을 바꾸고, 그래도 칸을 넘치면 글자를 한 단계씩 줄인다.
+const LABEL_SIZES = [22, 20, 18, 16, 14, 12, 11];
+function fitLabel(node, text) {
+  for (const size of LABEL_SIZES) {
+    node.style.fontSize = `${size}px`;
+    if (text.offsetWidth <= node.clientWidth && text.offsetHeight <= node.clientHeight) return;
+  }
+}
+
 // 장면에서 찾기: 그림 위의 알맞은 곳을 누른다. 정답이 하나면 누르는 즉시 확인한다.
 function find(v, ctx) {
   const [w, h] = v.view ?? [200, 110];
-  const root = el('div', `find ${v.night ? 'night' : 'day'}`);
-  root.style.aspectRatio = `${w} / ${h}`;
+  // 별자리처럼 선·거리가 뜻이 있는 판은 비율을 지키고, 글자 칸만 있는 판은 창 가로폭을 다 써서 칸을 넓힌다.
+  const wide = !v.lines?.length && v.spots.every((s) => s.label);
+  const root = el('div', `find ${v.night ? 'night' : 'day'}${wide ? ' wide' : ''}`);
+  if (!wide) root.style.aspectRatio = `${w} / ${h}`;
   if (v.lines?.length) {
     const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -285,11 +296,15 @@ function find(v, ctx) {
   const need = v.spots.filter((s) => s.correct).length;
   const chosen = new Set();
   const nodes = new Map();
+  const labels = [];
   for (const s of v.spots) {
-    const node = el('button', s.label ? 'spot spot-box' : 'spot spot-star', s.label);
+    const node = el('button', s.label ? 'spot spot-box' : 'spot spot-star');
     node.type = 'button';
     node.dataset.card = s.id;
     if (s.label) {
+      const text = el('span', 'spot-label', s.label);
+      node.append(text);
+      labels.push([node, text]);
       Object.assign(node.style, {
         left: `${(s.x / w) * 100}%`,
         top: `${(s.y / h) * 100}%`,
@@ -313,8 +328,12 @@ function find(v, ctx) {
     nodes.set(s.id, node);
     root.append(node);
   }
+  // 판 크기는 화면 배율과 퍼즐 창 높이에 따라 바뀌므로, 창에 붙인 직후와 크기가 바뀔 때마다 글자를 칸에 다시 맞춘다.
+  const fitAll = () => labels.forEach(([node, text]) => fitLabel(node, text));
+  new ResizeObserver(fitAll).observe(root);
   return {
     el: root,
+    relayout: fitAll,
     needsCheck: need > 1,
     evaluate() {
       if (chosen.size < need) return { incomplete: true };

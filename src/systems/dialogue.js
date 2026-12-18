@@ -122,16 +122,53 @@ export class Dialogue {
     resolve();
   }
 
+  // 대사를 다 채웠을 때의 말풍선 크기를 잰다(화면 px).
+  // maxWidth(논리 px)와 fontSize(px)를 주면 그 크기로, 안 주면 CSS 기본값으로 잰다.
+  // 앞 대사 때 정한 너비·자리가 남아 있으면 새 대사가 그 너비(또는 오른쪽 남은 폭)에 갇히므로 먼저 지운다.
+  // 너비는 소수점까지 재서 올림한다(내림하면 1줄짜리가 2줄로 넘어간다).
+  measure(maxWidth, fontSize) {
+    const s = this.game.screen.scale;
+    Object.assign(this.bubble.style, {
+      left: '0px',
+      width: '',
+      maxWidth: maxWidth ? `${maxWidth * s}px` : '',
+      fontSize: fontSize ? `${fontSize}px` : ''
+    });
+    this.textEl.textContent = this.chars.join('');
+    const rect = this.bubble.getBoundingClientRect();
+    // 말풍선은 걸친 이름표(왼쪽에서 4칸 들어감)보다 좁아지지 않게 한다.
+    const tagW = this.nameTag.hidden ? 0 : this.nameTag.getBoundingClientRect().width + 8 * s;
+    return {
+      width: Math.ceil(Math.max(rect.width, tagW)),
+      height: rect.height,
+      tagH: this.nameTag.hidden ? 0 : this.nameTag.offsetHeight / 2
+    };
+  }
+
+  // 결투 중 머리 위에 자리가 없을 때: 황구와 상대 사이 빈 곳에 띄운다.
+  // 말하는 쪽에 붙이고, 빈 곳(이름표 포함)과 결투 선택지(y 96) 위에 다 들어갈 때까지 글자를 줄인다.
+  placeInDuelGap(top) {
+    const s = this.game.screen.scale;
+    const [gapLeft, gapRight] = this.game.duelGap();
+    let m;
+    for (const size of [undefined, 18, 16, 14]) {
+      m = this.measure(gapRight - gapLeft, size);
+      if (m.width <= (gapRight - gapLeft) * s && top * s + m.tagH + m.height <= 95 * s) break;
+    }
+    const isOpponent = this.speaker === this.game.duel.opponent.id;
+    return {
+      left: isOpponent ? gapRight * s - m.width : gapLeft * s,
+      top: top * s + m.tagH,
+      width: m.width
+    };
+  }
+
   // 글자를 채우고 말하는 캐릭터 머리 위에 말풍선 자리를 잡는다.
   // - 가장자리에 닿으면 안쪽으로 밀고, 꼬리는 캐릭터 쪽을 계속 가리킨다.
   // - 오른쪽 위 구석 버튼(x 270 이후, y 18 위)이나 결투 점수판과 겹치지 않게 그 아래로 내린다.
   render() {
     // 다 나왔을 때의 크기로 자리를 잡아 글자가 나오는 동안 말풍선이 흔들리지 않게 한다.
-    this.textEl.textContent = this.chars.join('');
-    const width = this.bubble.offsetWidth;
-    const height = this.bubble.offsetHeight;
-    const tagH = this.nameTag.hidden ? 0 : this.nameTag.offsetHeight / 2;
-    this.textEl.textContent = this.chars.slice(0, this.shown).join('');
+    let { width, height, tagH } = this.measure();
     const s = this.game.screen.scale;
     const [ax, ay] = this.game.anchorOf(this.speaker);
     const tailH = 4 * s;
@@ -141,13 +178,29 @@ export class Dialogue {
     const topLimit = this.game.duel ? 33 : cornerHit ? 19 : 2;
     const minTop = topLimit * s + tagH;
     let top = Math.max(minTop, ay * s - height - tailH - s);
-    // 머리 위에 자리가 모자라 캐릭터를 가리게 되면 캐릭터 옆(오른쪽, 안 되면 왼쪽)으로 비켜 놓는다.
-    const side = top + height > ay * s;
-    if (side) {
-      const right = (ax + 20) * s;
-      left = right + width <= 318 * s ? right : Math.max(2 * s, (ax - 20) * s - width);
+    // 머리 위에 자리가 모자라 캐릭터를 가리게 되면 비켜 놓는다.
+    // 결투 중에는 두 캐릭터 사이로, 그 밖에는 캐릭터 옆(오른쪽, 안 되면 왼쪽)으로.
+    // 결투 무대는 좁아서 머리 위에 들어가도 옆 캐릭터(라니 위 말풍선이 황구 등)를 덮을 수 있으니 그때도 옮긴다.
+    const box = [left / s, (top - tagH) / s, width / s, (height + tagH) / s];
+    const coversBody =
+      this.game.duel &&
+      this.game.duelBodies().some(([x, y, w, h]) => box[0] < x + w && x < box[0] + box[2] && box[1] < y + h && y < box[1] + box[3]);
+    const side = top + height > ay * s || coversBody;
+    if (side && this.game.duel) {
+      ({ left, top, width } = this.placeInDuelGap(topLimit));
+    } else if (side) {
+      // 오른쪽에 다 들어가면 오른쪽, 아니면 더 넓은 쪽에 붙이고 그 폭에 맞춰 좁힌다(캐릭터를 덮지 않게).
+      const rightX = ax + 22;
+      const leftX = ax - 22;
+      const roomRight = 318 - rightX;
+      const roomLeft = leftX - 2;
+      const goRight = width <= roomRight * s || roomRight >= roomLeft;
+      const room = goRight ? roomRight : roomLeft;
+      if (width > room * s) ({ width } = this.measure(room));
+      left = goRight ? rightX * s : leftX * s - width;
       top = minTop;
     }
+    this.textEl.textContent = this.chars.slice(0, this.shown).join('');
     this.bubble.style.left = `${Math.round(left)}px`;
     this.bubble.style.top = `${Math.round(top)}px`;
     this.bubble.style.width = `${Math.ceil(width)}px`;
