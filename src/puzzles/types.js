@@ -267,8 +267,9 @@ function match(v) {
   };
 }
 
-// 찾기 칸 글자 맞추기: 띄어쓰기에서만 줄을 바꾸고, 그래도 칸을 넘치면 글자를 한 단계씩 줄인다.
-const LABEL_SIZES = [22, 20, 18, 16, 14, 12, 11];
+// 찾기 칸 글자 맞추기: 띄어쓰기에서만 줄을 바꾸고, 그래도 칸을 넘치면 11px로 줄인다.
+// 갈무리는 11px의 정수배에서만 선명해서(디자인 가이드) 22px 다음은 11px뿐이다.
+const LABEL_SIZES = [22, 11];
 function fitLabel(node, text) {
   for (const size of LABEL_SIZES) {
     node.style.fontSize = `${size}px`;

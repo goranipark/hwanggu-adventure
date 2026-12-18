@@ -8,6 +8,11 @@ import { sound } from '../systems/sound.js';
 
 const MARK_TIME = 800;
 
+// 라니가 말할 줄 목록. hint·explain은 문장 하나 또는 말풍선마다 나눈 문장 배열이다.
+function raniLines(text) {
+  return [text].flat().filter(Boolean).map((t) => ({ speaker: 'rani', text: t }));
+}
+
 function pickVersion(def, current) {
   const others = def.versions.filter((v) => v.id !== current);
   const pool = others.length ? others : def.versions;
@@ -115,7 +120,7 @@ export class PuzzlePanel {
     if (this.rec.wrongs >= limit) {
       // 라니가 자세히 설명하고, 같은 퍼즐을 다른 버전으로 다시 낸다.
       this.rec.wrongs = 0;
-      await this.game.dialogue.say([{ speaker: 'rani', text: this.version.explain }]);
+      await this.game.dialogue.say(raniLines(this.version.explain));
       this.game.dialogue.close();
       this.rec.version = pickVersion(this.def, this.rec.version);
       this.game.save();
@@ -144,7 +149,7 @@ export class PuzzlePanel {
     if (this.game.dialogue.active) return;
     this.rec.hints += 1;
     this.game.save();
-    await this.game.dialogue.say([{ speaker: 'rani', text: this.version.hint }]);
+    await this.game.dialogue.say(raniLines(this.version.hint));
     this.game.dialogue.close();
   }
 

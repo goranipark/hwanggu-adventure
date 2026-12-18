@@ -146,12 +146,13 @@ export class Dialogue {
   }
 
   // 결투 중 머리 위에 자리가 없을 때: 황구와 상대 사이 빈 곳에 띄운다.
-  // 말하는 쪽에 붙이고, 빈 곳(이름표 포함)과 결투 선택지(y 96) 위에 다 들어갈 때까지 글자를 줄인다.
+  // 말하는 쪽에 붙이고, 빈 곳(이름표 포함)과 결투 선택지(y 96) 위에 안 들어가면 글자를 11px로 줄인다.
+  // 갈무리는 11px의 정수배에서만 선명해서(디자인 가이드) 22px 다음은 11px뿐이다. 2배 화면에서만 생긴다.
   placeInDuelGap(top) {
     const s = this.game.screen.scale;
     const [gapLeft, gapRight] = this.game.duelGap();
     let m;
-    for (const size of [undefined, 18, 16, 14]) {
+    for (const size of [undefined, 11]) {
       m = this.measure(gapRight - gapLeft, size);
       if (m.width <= (gapRight - gapLeft) * s && top * s + m.tagH + m.height <= 95 * s) break;
     }

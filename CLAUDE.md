@@ -48,6 +48,6 @@ npm run assets       # 애셋 공장 http://127.0.0.1:5199 (선생님 PC 전용,
 
 ## 설계 문서
 
-원래 설계 문서(`docs/`: 디자인 가이드 `02_design.md`, 데이터 구조 `03_data.md` 등)는 `.gitignore`에 들어 있어서 저장소에 없다. 코드 주석이 이 문서를 가리키는 곳이 있다. 문서가 이 폴더에 있으면 아래 줄로 함께 읽힌다.
+설계 문서(`docs/`: 디자인 가이드 `02_design.md`, 데이터 구조 `03_data.md` 등)는 비공개 저장소 `hwanggu_docs`에 따로 있고, 이 저장소에서는 `.gitignore`로 뺀다. 새 PC에서는 이 폴더 안에 `git clone https://github.com/goranipark/hwanggu_docs.git docs`로 받는다. 코드 주석이 이 문서를 가리키는 곳이 있다. 문서가 있으면 아래 줄로 함께 읽힌다.
 
 @docs/CLAUDE.md
