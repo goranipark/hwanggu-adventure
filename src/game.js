@@ -508,6 +508,8 @@ export class Game {
 
   // 대사를 띄울 자리(말하는 캐릭터 머리 위, 논리 좌표)
   anchorOf(speaker) {
+    // 퍼즐 창이 열려 있으면 라니는 하단의 라니 버튼에서 말한다(창 속 카드를 가리지 않게).
+    if (speaker === 'rani' && this.puzzle?.isOpen) return [62, 140];
     if (this.duel) {
       const o = this.duel.opponent;
       // 대장은 키가 커서 머리 위에 띄우면 점수판을 가리므로 무대 가운데 쪽 낮은 자리에 띄운다.

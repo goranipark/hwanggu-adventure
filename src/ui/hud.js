@@ -4,6 +4,7 @@
 import { el, place } from '../engine/screen.js';
 import { REGION } from '../engine/palette.js';
 import { UI_IMAGES } from '../engine/scene.js';
+import { iconSvg } from './icons.js';
 
 const DRAG_START_PX = 6;
 
@@ -14,7 +15,7 @@ export class Hud {
     const ui = data.dialogue.ui;
     this.ui = ui;
     this.root = el('div', 'hud');
-    this.corner = el('div', 'hud');
+    this.corner = el('div', 'hud hud-corner');
     overlay.append(this.root, this.corner);
 
     this.sniffBtn = this.iconButton(ui.sniff, [4, 140, 36, 36], 'assets/ui/ui_sniff.png');
@@ -44,20 +45,34 @@ export class Hud {
     });
 
     // 화면 오른쪽 위 구석: 소리, 읽어주기, 전체화면
-    this.soundBtn = this.button(this.corner, '', [142, 2, 52, 14], 'corner-btn');
+    // 장면을 덜 가리도록 작은 그림 버튼으로 두고, 이름은 마우스를 올리면 뜬다.
+    this.soundBtn = this.button(this.corner, '', [272, 2, 14, 14], 'corner-btn');
     this.soundBtn.addEventListener('click', () => game.toggleSound());
-    this.readBtn = this.button(this.corner, '', [196, 2, 64, 14], 'corner-btn');
+    this.readBtn = this.button(this.corner, '', [288, 2, 14, 14], 'corner-btn');
     this.readBtn.addEventListener('click', () => game.toggleReadAloud());
-    this.fullscreenBtn = this.button(this.corner, ui.fullscreen, [262, 2, 56, 14], 'corner-btn');
+    this.fullscreenBtn = this.button(this.corner, '', [304, 2, 14, 14], 'corner-btn');
     this.fullscreenBtn.addEventListener('click', () => game.screen.toggleFullscreen());
-    document.addEventListener('fullscreenchange', () => {
-      this.fullscreenBtn.textContent = game.screen.isFullscreen ? ui.exitFullscreen : ui.fullscreen;
-    });
+    const syncFullscreen = () => {
+      const on = game.screen.isFullscreen;
+      this.setCornerIcon(this.fullscreenBtn, on ? 'exitFullscreen' : 'fullscreen', on ? ui.exitFullscreen : ui.fullscreen);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    syncFullscreen();
 
     // 끌고 있는 물건을 보여주는 그림자
     this.ghost = el('div', 'drag-ghost');
     this.ghost.hidden = true;
     document.body.append(this.ghost);
+  }
+
+  // 구석 버튼 그림과 이름(마우스를 올리면 뜨는 글자, 화면 읽기 프로그램용 이름)을 바꾼다.
+  setCornerIcon(btn, icon, label) {
+    if (btn.dataset.icon !== icon) {
+      btn.innerHTML = iconSvg(icon);
+      btn.dataset.icon = icon;
+    }
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
   }
 
   button(parent, text, rect, extraClass) {
@@ -109,8 +124,8 @@ export class Hud {
       orb.classList.toggle('got', got);
       orb.style.background = got ? REGION[orb.dataset.region][3] : '';
     }
-    this.readBtn.textContent = settings.readAloud ? this.ui.readAloudOn : this.ui.readAloudOff;
-    this.soundBtn.textContent = settings.sfx ? this.ui.soundOn : this.ui.soundOff;
+    this.setCornerIcon(this.readBtn, settings.readAloud ? 'readOn' : 'readOff', settings.readAloud ? this.ui.readAloudOn : this.ui.readAloudOff);
+    this.setCornerIcon(this.soundBtn, settings.sfx ? 'soundOn' : 'soundOff', settings.sfx ? this.ui.soundOn : this.ui.soundOff);
     this.renderInventory(state);
   }
 
