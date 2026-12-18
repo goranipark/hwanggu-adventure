@@ -1,10 +1,25 @@
 // 시작 화면: 반 코드(학급 선택), 번호, 별명을 받고 「처음부터」 또는 「이어하기」를 고른다.
-// 실명은 받지 않는다. 별명은 8자 이내.
+// 실명은 받지 않는다. 별명은 config.json의 nickname 설정을 따른다.
+//  - random: 「하는 일 + 모습 + 동물」 낱말을 하나씩 뽑아 붙인다(직접 쓸 수 없음, 다시 뽑기는 제한 없음).
+//  - free: 학생이 직접 쓴다(8자 이내).
 import { el, place } from '../engine/screen.js';
 import { loadSave, lastPlayer } from '../systems/save.js';
 
+// 낱말 묶음에서 하나씩 골라 띄어 붙인다. 글자 수를 넘으면 다시 고른다.
+export function randomNickname(parts, maxLength) {
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  for (let i = 0; i < 50; i++) {
+    const name = parts.map(pick).join(' ');
+    if (name.length <= maxLength) return name;
+  }
+  return parts.map((list) => list[0]).join(' ');
+}
+
 export function showStart(overlay, data) {
   const ui = data.dialogue.ui;
+  const nickCfg = data.config.nickname ?? { mode: 'free' };
+  const random = nickCfg.mode === 'random' && Array.isArray(nickCfg.parts) && nickCfg.parts.length > 0;
+  const maxLength = random ? nickCfg.maxLength ?? 16 : 8;
   const root = el('div', 'start');
   place(root, [0, 0, 320, 180]);
 
@@ -20,11 +35,30 @@ export function showStart(overlay, data) {
   const numberInput = el('input');
   Object.assign(numberInput, { type: 'number', min: 1, max: 40, inputMode: 'numeric', required: true });
   const nickInput = el('input');
-  Object.assign(nickInput, { type: 'text', maxLength: 8, required: true, autocomplete: 'off' });
+  Object.assign(nickInput, { type: 'text', maxLength, required: true, autocomplete: 'off' });
+  // 뽑기 모드: 입력칸은 읽기만 하고 옆의 「다시 뽑기」로 바꾼다.
+  const rerollBtn = el('button', 'ui-btn reroll-btn', ui.rerollNickname);
+  rerollBtn.type = 'button';
+  if (random) {
+    nickInput.readOnly = true;
+    nickInput.tabIndex = -1;
+    nickInput.value = randomNickname(nickCfg.parts, maxLength);
+    rerollBtn.addEventListener('click', () => {
+      nickInput.value = randomNickname(nickCfg.parts, maxLength);
+      message.textContent = '';
+    });
+  }
 
-  const field = (label, input) => {
+  const field = (label, input, extra) => {
     const wrap = el('label', 'field');
     wrap.append(el('span', null, label), input);
+    if (extra) wrap.append(extra);
+    return wrap;
+  };
+
+  const nickField = () => {
+    const wrap = field(ui.nicknameRandomLabel, nickInput, rerollBtn);
+    wrap.classList.add('nick-random');
     return wrap;
   };
 
@@ -39,7 +73,7 @@ export function showStart(overlay, data) {
   form.append(
     field(ui.classLabel, classSelect),
     field(ui.numberLabel, numberInput),
-    field(ui.nicknameLabel, nickInput),
+    random ? nickField() : field(ui.nicknameLabel, nickInput),
     buttons,
     message
   );
@@ -51,7 +85,13 @@ export function showStart(overlay, data) {
   if (last) {
     classSelect.value = last.class;
     numberInput.value = last.number;
-    nickInput.value = last.nickname;
+    // 뽑기 모드에서는 목록에서 뽑은 별명만 다시 쓴다(예전에 직접 쓴 별명은 새로 뽑음).
+    if (!random || isFromParts(last.nickname)) nickInput.value = last.nickname;
+  }
+
+  function isFromParts(name) {
+    const words = String(name ?? '').split(' ');
+    return words.length === nickCfg.parts.length && words.every((w, i) => nickCfg.parts[i].includes(w));
   }
 
   const current = () => ({
@@ -64,7 +104,10 @@ export function showStart(overlay, data) {
     return p.number ? loadSave(p.class, p.number) : null;
   };
   const refresh = () => {
-    continueBtn.disabled = !existing();
+    // 이미 시작한 반·번호면 그때 뽑은 별명을 보여 준다.
+    const save = existing();
+    if (random && save?.player?.nickname) nickInput.value = save.player.nickname;
+    continueBtn.disabled = !save;
     newBtn.dataset.confirm = '';
     newBtn.textContent = ui.newGame;
     message.textContent = '';
@@ -76,7 +119,7 @@ export function showStart(overlay, data) {
   return new Promise((resolve) => {
     const valid = () => {
       const p = current();
-      const ok = p.number >= 1 && p.number <= 40 && p.nickname.length > 0 && p.nickname.length <= 8;
+      const ok = p.number >= 1 && p.number <= 40 && p.nickname.length > 0 && p.nickname.length <= maxLength;
       if (!ok) message.textContent = ui.needInfo;
       return ok ? p : null;
     };

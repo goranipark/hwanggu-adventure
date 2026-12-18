@@ -13,6 +13,8 @@
     "classLabel": "우리 반",
     "numberLabel": "번호",
     "nicknameLabel": "별명 (8자 이내)",
+    "nicknameRandomLabel": "별명",
+    "rerollNickname": "다시 뽑기",
     "loadingImages": "그림을 불러오는 중이에요 {n}/{total}",
     "continue": "이어하기",
     "newGame": "처음부터",

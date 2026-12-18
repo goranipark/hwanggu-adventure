@@ -422,7 +422,7 @@ body {
 
 .field {
   display: grid;
-  grid-template-columns: 9em 12em;
+  grid-template-columns: 6em 14em;
   align-items: center;
   gap: 12px;
 }
@@ -936,4 +936,21 @@ body {
 .ui-wood .choice:focus-visible {
   background: #8a5a32;
   border-color: #ffd34e;
+}
+
+/* 별명 뽑기: 별명 칸을 넓히고 옆에 「다시 뽑기」 */
+.field.nick-random {
+  grid-template-columns: 6em 14em auto;
+}
+
+.field.nick-random input {
+  font-size: 18px;
+  cursor: default;
+}
+
+.reroll-btn {
+  position: static;
+  padding: 4px 10px;
+  font-size: 20px;
+  white-space: nowrap;
 }
