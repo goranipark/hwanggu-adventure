@@ -1,0 +1,713 @@
+{
+  "ui": {
+    "sniff": "킁킁",
+    "rani": "라니",
+    "notebook": "수첩",
+    "fullscreen": "전체화면",
+    "exitFullscreen": "창 모드",
+    "soundOn": "소리 켬",
+    "soundOff": "소리 끔",
+    "readAloudOn": "읽어주기 켬",
+    "readAloudOff": "읽어주기 끔",
+    "locked": "아직 길이 막혀 있어요",
+    "classLabel": "우리 반",
+    "numberLabel": "번호",
+    "nicknameLabel": "별명 (8자 이내)",
+    "loadingImages": "그림을 불러오는 중이에요 {n}/{total}",
+    "continue": "이어하기",
+    "newGame": "처음부터",
+    "confirmRestart": "한 번 더 누르면 처음부터!",
+    "needInfo": "번호와 별명을 써 주세요.",
+    "wrongItem": "음… 이건 여기에 쓰는 게 아닌가 봐.",
+    "dragHint": "황구야, {item:을/를} 끌어다 줘 봐!",
+    "plusOne": "+1",
+    "puzzleCheck": "확인",
+    "puzzleClose": "나가기",
+    "puzzleIncomplete": "아직 다 하지 않았어요.",
+    "puzzleNewVersion": "라니 설명을 듣고 새 문제로 다시 해 봐요!",
+    "raniTalk": "주민들이랑 이야기해 보자. 과학 질문도 해 보고!",
+    "raniMap": "지도에서 갈 곳을 눌러 봐!",
+    "raniFindItems": "아직 못 찾은 물건이 있어. 킁킁 버튼을 눌러 봐!",
+    "raniUseItem": "{item:을/를} 필요한 주민에게 끌어다 줘 봐!",
+    "notebookTitle": "받아칠 말 수첩",
+    "notebookUnknown": "??? 아직 못 배웠어요",
+    "notebookFrom": "{teacher}에게 배움",
+    "notebookClose": "닫기",
+    "notebookEmpty": "주민에게 과학 질문을 하면 받아칠 말을 배울 수 있어요.",
+    "duelRetry": "다시 도전!",
+    "duelLater": "나중에 할래",
+    "duelNotReady": "받아칠 말을 두 개 다 배워야 이길 수 있어. 주민들에게 과학 질문을 해 봐!",
+    "raniDuel": "{place}에 {minion:이/가} 나타났어! 가서 말싸움을 해 보자!",
+    "orbGet": "킁킁! {orb:을/를} 되찾았다!",
+    "raniDuelShort": "말싸움에서 이기려면 받아칠 말이 더 필요해. 주민들에게 과학 질문을 해 봐!",
+    "raniNextRegion": "이제 지도로 돌아가서 {place:으로/로} 가 보자!",
+    "raniRegionDone": "여기 구슬은 되찾았어! 지도로 돌아가서 다음 곳으로 가 보자!",
+    "endingTitle": "{pond:이/가} 다시 맑아졌어요!",
+    "endingTime": "걸린 시간",
+    "endingMinutes": "{min}분 {sec}초",
+    "endingFirstTry": "첫 시도에 맞힌 문제",
+    "endingHints": "라니 힌트",
+    "endingRebuttals": "모은 받아칠 말",
+    "endingCount": "{n}개",
+    "endingOf": "{n}개 중 {m}개",
+    "endingThanks": "수고했어요! 선생님께 이 화면을 보여 주세요.",
+    "copyRecord": "기록 복사",
+    "copyRecordDone": "복사했어요!",
+    "copyRecordFail": "복사 안 됨",
+    "copyRecordFormat": "{class} {number}번 {nickname} / 걸린 시간 {min}분 {sec}초 / 첫 시도 {m}/{n} / 힌트 {hints}개 / 받아칠 말 {got}/{all}",
+    "endingCredits": "만든 사람",
+    "endingClose": "연못으로",
+    "creditsTitle": "만든 사람",
+    "creditsMade": "{village} 대모험을 함께 만든 것들",
+    "creditsBack": "돌아가기"
+  },
+  "opening": [
+    {
+      "speaker": "carp",
+      "text": "황구야, 큰일이다! {pond:이/가} 뿌옇게 흐려졌단다."
+    },
+    {
+      "speaker": "smog",
+      "text": "크크크! 물빛 구슬 네 개는 내가 가져간다! 이 마을은 이제 내 연기 차지지!"
+    },
+    {
+      "speaker": "rani",
+      "text": "황구야… 무섭긴 한데, 책에서 본 거랑 비슷해. 저 악당은 과학을 엉터리로 알아!"
+    },
+    {
+      "speaker": "hwanggu",
+      "text": "킁킁! 구슬 냄새가 네 곳에서 나. 가 보자!"
+    },
+    {
+      "speaker": "carp",
+      "text": "마을 사람들을 도우면 과학 이야기를 들을 수 있단다."
+    },
+    {
+      "speaker": "carp",
+      "text": "그 이야기가 악당과 말싸움할 때 무기가 된단다."
+    }
+  ],
+  "tailLines": [
+    "어라? 이건 내 꼬리잖아!",
+    "잡았다! …아, 또 내 꼬리네.",
+    "빙글빙글~ 꼬리야, 거기 서!",
+    "킁킁… 여긴 아무것도 없나 봐.",
+    "꼬리가 자꾸 따라와! 무서워!"
+  ],
+  "npcs": [
+    {
+      "id": "d_owl",
+      "speaker": "owl",
+      "greet": "부엉부엉, 내 달 카드가 다 섞여 버렸지 뭐예요!",
+      "needItem": "item_lens",
+      "needLine": "달을 자세히 보려면 망원경 렌즈가 필요해요, 부엉. 어디 없을까요?",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "sky_moon"
+        },
+        {
+          "label": "달은 왜 반짝여요?",
+          "action": "teach",
+          "rebuttal": "rb_moon_light",
+          "lines": [
+            "달은 스스로 빛을 내지 못해요, 부엉.",
+            "햇빛을 반사해서 밝게 보이는 거예요."
+          ]
+        },
+        {
+          "label": "부엉이는 밤에 뭐 먹어요?",
+          "action": "joke",
+          "lines": [
+            "밤참이요. 별이 제일 맛있어 보이지만…",
+            "하늘이 너무 높아요, 부엉."
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "부엉! 덕분에 달 순서가 딱 맞았어요. 오늘 밤 별이 잘 보일 거예요."
+    },
+    {
+      "id": "d_squirrel",
+      "speaker": "squirrel",
+      "greet": "큰일 큰일! 행성 모형이 뒤죽박죽이야! 내 도토리만큼 소중한 건데!",
+      "needItem": "item_planet_box",
+      "needLine": "행성 모형 상자가 있어야 정리하지! 어디 갔지, 어디 갔지?",
+      "choices": [
+        {
+          "label": "무슨 일이야?",
+          "action": "puzzle",
+          "puzzle": "sky_planet"
+        },
+        {
+          "label": "도토리로 뭐 만들어?",
+          "action": "joke",
+          "lines": [
+            "행성 모형을 도토리로 만들었거든!",
+            "그런데 배고파서 다 먹어 버렸어!"
+          ]
+        },
+        {
+          "label": "잘 있어!",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "고마워 고마워! 도토리 하나 줄까? 아, 벌써 먹었다."
+    },
+    {
+      "id": "d_hiker",
+      "speaker": "hiker",
+      "greet": "허허, 이 산은 내 손바닥 안이지! …근데 여기가 어디더라?",
+      "needItem": "item_star_map",
+      "needLine": "허허, 별자리 지도만 있으면 북쪽 길을 금방 찾을 텐데 말이야.",
+      "choices": [
+        {
+          "label": "길을 잃으셨어요?",
+          "action": "puzzle",
+          "puzzle": "sky_polaris"
+        },
+        {
+          "label": "북극성은 왜 중요해요?",
+          "action": "teach",
+          "rebuttal": "rb_polaris",
+          "lines": [
+            "허허, 북극성은 제일 밝은 별은 아니라네.",
+            "하지만 늘 북쪽 하늘에 있어서 방향을 알려 주지!"
+          ]
+        },
+        {
+          "label": "나침반은 없어요?",
+          "action": "joke",
+          "lines": [
+            "허허, 나침반을 챙겨 왔지!",
+            "…열어 보니 도시락통이더군."
+          ]
+        },
+        {
+          "label": "조심히 가세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "허허, 역시 내 실력이야! 아니, 자네 덕분이지."
+    },
+    {
+      "id": "d_frog",
+      "speaker": "frog",
+      "greet": "개굴! 개울에 뭐가 사는지 정리하다가 다 섞였개굴!",
+      "needItem": "item_magnifier",
+      "needLine": "자세히 보려면 관찰 돋보기가 있어야 해, 개굴. 어디 떨어뜨렸더라?",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "stream_sort"
+        },
+        {
+          "label": "식물은 뭘 먹고 살아요?",
+          "action": "teach",
+          "rebuttal": "rb_producer",
+          "lines": [
+            "식물은 다른 생물을 먹지 않아, 개굴.",
+            "햇빛 등을 이용해 스스로 양분을 만드는 생산자야!"
+          ]
+        },
+        {
+          "label": "개구리 개그 하나 해 주세요!",
+          "action": "joke",
+          "lines": [
+            "개구리가 제일 좋아하는 차는? 개굴차! 개굴개굴!",
+            "…아무도 안 웃네. 나는 웃기는데, 개굴!"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "개굴! 생물이랑 비생물이 깔끔하게 나뉘었개굴. 고마워!"
+    },
+    {
+      "id": "d_otter",
+      "speaker": "otter",
+      "greet": "음~ 누가 누구를 먹는지 헷갈려서 등 대고 누워 생각 중이야~",
+      "needItem": "item_food_web",
+      "needLine": "먹이 그물 카드가 있으면 이어 볼 수 있을 텐데~ 어디 갔을까~",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "stream_food"
+        },
+        {
+          "label": "곰팡이랑 버섯은 왜 있어요?",
+          "action": "teach",
+          "rebuttal": "rb_decomposer",
+          "lines": [
+            "곰팡이랑 버섯은 분해자야~",
+            "죽은 생물을 분해해서 자연으로 되돌려 보내지~"
+          ]
+        },
+        {
+          "label": "등에 그건 뭐예요?",
+          "action": "joke",
+          "lines": [
+            "내가 모은 돌멩이 컬렉션이야~ 이건 동글이, 이건 납작이~",
+            "…무거워서 가라앉을 것 같아~"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "먹고 먹히는 관계가 딱 이어졌어~ 이제 편히 누워 있을게~"
+    },
+    {
+      "id": "d_minnow",
+      "speaker": "minnow",
+      "greet": "(뽀글) 저기… 물이 자꾸 흐려져서… 숨쉬기가 힘들어요…",
+      "needItem": "item_water_bottle",
+      "needLine": "(뽀글) 맑은 물 병이 있으면… 물이 깨끗한지 비교해 볼 수 있어요…",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "stream_pollution"
+        },
+        {
+          "label": "좋아하는 음식이 뭐예요?",
+          "action": "joke",
+          "lines": [
+            "(뽀글) 맑은 물에 사는 작은 벌레요…",
+            "물이 조금만 흐려도… 안 먹어요. 입맛이 까다로워서…"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "(뽀글뽀글) 물을 지키는 방법을 알았어요… 고마워요…"
+    },
+    {
+      "id": "d_mole",
+      "speaker": "mole",
+      "greet": "음, 가설! 공기에도 무게가 있는지 실험하려는데 변인 통제가 안 되네!",
+      "needItem": "item_pump",
+      "needLine": "공기 펌프가 있어야 공기를 넣어 볼 수 있다네. 실험 도구가 어디 갔지?",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "lab_weight"
+        },
+        {
+          "label": "공기도 무게가 있어요?",
+          "action": "teach",
+          "rebuttal": "rb_gas_weight",
+          "lines": [
+            "관찰 결과! 공기를 넣으면 더 무거워진다네.",
+            "결론: 기체도 무게가 있다!"
+          ]
+        },
+        {
+          "label": "뭘 찾고 계세요?",
+          "action": "joke",
+          "lines": [
+            "내 안경! 실험 노트를 읽어야 하는데 안경이 없어.",
+            "…머리 위에 있다고? 음, 관찰력이 대단하군!"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "실험 성공! 결론: 기체도 무게가 있다. 자네, 연구원 해도 되겠어!"
+    },
+    {
+      "id": "d_parrot",
+      "speaker": "parrot",
+      "greet": "어서 오세요! 어서 오세요! 기체 이름표가 다 섞였어요! 섞였어요!",
+      "needItem": "item_balloon",
+      "needLine": "헬륨 풍선! 헬륨 풍선이 있으면 보여 줄 수 있는데! 있는데!",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "lab_use"
+        },
+        {
+          "label": "앵무새야, 안녕?",
+          "action": "joke",
+          "lines": [
+            "앵무새야, 안녕? 앵무새야, 안녕?",
+            "…어? 내가 앵무새인데? 헷갈려! 헷갈려!"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "고마워요! 고마워요! 이제 손님한테 설명할 수 있어요! 있어요!"
+    },
+    {
+      "id": "d_raccoon",
+      "speaker": "raccoon",
+      "greet": "내 탁구공이 찌그러졌어! 이러면 시합을 못 해!",
+      "needItem": "item_pingpong",
+      "needLine": "찌그러진 탁구공을 찾아 줘! 어디로 튀어 갔는지 모르겠어!",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "lab_temp"
+        },
+        {
+          "label": "주사기를 누르면 공기는 어떻게 돼요?",
+          "action": "teach",
+          "rebuttal": "rb_pressure",
+          "lines": [
+            "막힌 주사기를 세게 누르면 말이지,",
+            "압력을 세게 하면 기체의 부피가 줄어들어!"
+          ]
+        },
+        {
+          "label": "탁구 한 판 할래요?",
+          "action": "joke",
+          "lines": [
+            "좋아! 이번엔 꼭 이긴다! 얍!",
+            "…또 졌어. 다음엔 진짜 이길 거야!"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "탁구공이 쫙 펴졌어! 고마워! 다음 시합은 꼭 이길 거야!"
+    },
+    {
+      "id": "d_farmer",
+      "speaker": "farmer",
+      "greet": "허허, 요즘 날씨가 영 이상해. 기록장을 정리해야 하는데 말이야…",
+      "needItem": "item_record",
+      "needLine": "기후 기록장이 어디 갔나… 그게 있어야 정리를 하지.",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "farm_events"
+        },
+        {
+          "label": "옛날 이야기 해 주세요!",
+          "action": "joke",
+          "lines": [
+            "내가 젊었을 땐 말이야… 배추가 이만했지…",
+            "그래서… 음… 쿨… 쿨…"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "허허, 이제 날씨 기록이 한눈에 보이는구나. 고맙다!"
+    },
+    {
+      "id": "d_robot",
+      "speaker": "robot",
+      "greet": "삐·뚜·삐. 행동 카드 분류 오류 발생. 도움 요청. 삐.",
+      "needItem": "item_pinwheel",
+      "needLine": "삐·뚜·삐. 바람개비 부품 없음. 수리 불가. 삐.",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "farm_action"
+        },
+        {
+          "label": "기후변화는 왜 심해져요?",
+          "action": "teach",
+          "rebuttal": "rb_human_activity",
+          "lines": [
+            "삐·뚜·삐. 원인 분석 결과 출력.",
+            "숲을 훼손하고 물과 에너지를 낭비하는 사람의 활동이 기후변화를 심하게 만들어. 삐."
+          ]
+        },
+        {
+          "label": "바람이 안 불면 어떡해요?",
+          "action": "joke",
+          "lines": [
+            "삐·뚜·삐. 바람 없음 감지.",
+            "내가 직접 돈다. 빙글빙글. 어지럽다. 삐…"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "삐·뚜·삐. 분류 완료. 감사 인사 출력: 고마워. 삐."
+    },
+    {
+      "id": "d_bee",
+      "speaker": "bee",
+      "greet": "윙윙~ 요즘 꽃 피는 때가 자꾸 바뀌어서 걱정이야~",
+      "needItem": "item_seeds",
+      "needLine": "윙윙~ 꽃씨 봉투가 있으면 같이 심어 보자~",
+      "choices": [
+        {
+          "label": "무슨 일이에요?",
+          "action": "puzzle",
+          "puzzle": "farm_impact"
+        },
+        {
+          "label": "바닷물이 높아지면 어떻게 돼요?",
+          "action": "teach",
+          "rebuttal": "rb_sea_level",
+          "lines": [
+            "윙윙~ 빙하가 녹아서 해수면이 높아지면,",
+            "바닷가 마을과 땅이 물에 잠길 수 있어~"
+          ]
+        },
+        {
+          "label": "꿀 좀 주세요!",
+          "action": "joke",
+          "lines": [
+            "윙윙~ 여기 꿀! 자, 아~",
+            "앗, 코에 붙었네~ 미안미안~"
+          ]
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ],
+      "afterSolved": "윙윙~ 고마워~ 꽃들이 좋아하겠다~"
+    },
+    {
+      "id": "d_carp",
+      "speaker": "carp",
+      "greet": "황구야, 왔구나. 구슬은 찾았니?",
+      "choices": [
+        {
+          "label": "구슬을 연못에 돌려놓을게요!",
+          "action": "final"
+        },
+        {
+          "label": "할머니, 안경 멋져요!",
+          "action": "joke",
+          "lines": [
+            "호호, 물속에서도 잘 보이는 안경이란다.",
+            "근데 자꾸 김이 서려서… 보글보글."
+          ]
+        },
+        {
+          "label": "조금 있다 올게요",
+          "action": "end"
+        }
+      ],
+      "notReady": "구슬 네 개를 모두 되찾으면 연못에 돌려놓을 수 있단다."
+    },
+    {
+      "id": "d_carp_clear",
+      "speaker": "carp",
+      "greet": "황구야, 연못이 이렇게 맑아졌구나. 정말 고맙다!",
+      "choices": [
+        {
+          "label": "내 기록 다시 보기",
+          "action": "record"
+        },
+        {
+          "label": "만든 사람 보기",
+          "action": "credits"
+        },
+        {
+          "label": "안녕히 계세요",
+          "action": "end"
+        }
+      ]
+    }
+  ],
+  "duels": {
+    "sky": {
+      "speaker": "cloud",
+      "appear": [
+        "흥! 별빛 구슬은 내 거야. 별도 다 가려 버릴 테다!"
+      ],
+      "start": [
+        "말싸움으로 덤벼 봐! 내 말이 다 맞거든!"
+      ],
+      "hit": [
+        "으윽, 빗방울이 새어 나온다…",
+        "뭐, 뭐라고? 그런 거였어?"
+      ],
+      "miss": [
+        "후드득! 틀렸지롱!",
+        "크크, 그건 아니지!"
+      ],
+      "win": [
+        "으앙, 졌다! 구슬 가져가! 비 오는 날 다시 보자!"
+      ],
+      "lose": [
+        "역시 내가 최고야! 별은 계속 가려 둘 테다!"
+      ],
+      "raniLose": [
+        "황구야, 수첩을 다시 보고 도전하자!"
+      ]
+    },
+    "stream": {
+      "speaker": "mud",
+      "appear": [
+        "철퍽! 숲빛 구슬은 진흙 속에 숨겼지!"
+      ],
+      "start": [
+        "내 말을 받아칠 수 있겠어? 철퍽!"
+      ],
+      "hit": [
+        "철퍼덕! 미끄러졌다…",
+        "으, 흙탕물이 맑아지는 기분이야…"
+      ],
+      "miss": [
+        "철퍽철퍽! 틀렸어!",
+        "히히, 그 말은 아니지!"
+      ],
+      "win": [
+        "철퍽… 졌다. 구슬 가져가. 개울은 맑은 게 낫겠네…"
+      ],
+      "lose": [
+        "철퍽! 개울은 계속 흙탕물이다!"
+      ],
+      "raniLose": [
+        "황구야, 수첩을 다시 보고 도전하자!"
+      ]
+    },
+    "lab": {
+      "speaker": "soot",
+      "appear": [
+        "콜록! 바람빛 구슬은 검댕 속에 있다, 콜록!"
+      ],
+      "start": [
+        "과학은 내가 더 잘 안다고, 콜록!"
+      ],
+      "hit": [
+        "콜록콜록! 목이 따끔해…",
+        "콜록! 그, 그건…"
+      ],
+      "miss": [
+        "콜록! 틀렸다, 콜록!",
+        "크큭, 콜록! 아니지!"
+      ],
+      "win": [
+        "콜록… 졌다. 구슬 가져가. 창문 좀 열어 줄래? 콜록!"
+      ],
+      "lose": [
+        "콜록! 과학관은 계속 검댕투성이다!"
+      ],
+      "raniLose": [
+        "황구야, 수첩을 다시 보고 도전하자!"
+      ]
+    },
+    "farm": {
+      "speaker": "heat",
+      "appear": [
+        "후끈! 햇빛 구슬은 내가 데우고 있지!"
+      ],
+      "start": [
+        "덥다고 투덜대지 말고 말로 덤벼 봐!"
+      ],
+      "hit": [
+        "으으, 열이 식는다…",
+        "후끈… 아니 후덜덜…"
+      ],
+      "miss": [
+        "후끈후끈! 틀렸어!",
+        "헤헤, 더 뜨거워지는걸!"
+      ],
+      "win": [
+        "후… 졌다. 구슬 가져가. 시원한 바람이 그립네…"
+      ],
+      "lose": [
+        "후끈! 언덕은 계속 뜨끈뜨끈하다!"
+      ],
+      "raniLose": [
+        "황구야, 수첩을 다시 보고 도전하자!"
+      ]
+    },
+    "boss": {
+      "speaker": "smog",
+      "appear": [
+        "크크크! 부하들을 이겼다고? 나는 다르다!"
+      ],
+      "start": [
+        "내 말은 더 교묘하지. 받아쳐 봐라!"
+      ],
+      "hit": [
+        "콜록! 그건 실수였다!",
+        "으윽, 몸이 쪼그라든다…"
+      ],
+      "miss": [
+        "크하하! 틀렸다!",
+        "역시 내 말이 맞지!"
+      ],
+      "win": [
+        "콜록콜록… 내가 지다니! 이건 실수였다!",
+        "두고 보자! 콜록…"
+      ],
+      "lose": [
+        "크크크! {pond:은/는} 계속 뿌옇다!"
+      ],
+      "raniLose": [
+        "황구야, 할 수 있어! 순서를 바꿔 다시 하자!"
+      ]
+    }
+  },
+  "final": {
+    "placeOrb": "{orb:을/를} 연못에 놓았다!",
+    "beforeDuel": [
+      {
+        "speaker": "carp",
+        "text": "구슬이 다 모였구나! 이제 연못에 하나씩 놓아 주렴."
+      }
+    ],
+    "smogAppear": [
+      {
+        "speaker": "smog",
+        "text": "크크크! 그렇게 쉽게 돌려줄 줄 알았냐!"
+      },
+      {
+        "speaker": "rani",
+        "text": "황구야, 수첩에 모은 말을 떠올려 봐. 우리가 배운 거면 이길 수 있어!"
+      },
+      {
+        "speaker": "smog",
+        "text": "나랑 말싸움해서 3판 먼저 이기면 물러나 주지!"
+      }
+    ],
+    "clear": [
+      {
+        "speaker": "carp",
+        "text": "보거라, 황구야. {pond:이/가} 다시 맑아졌단다!"
+      },
+      {
+        "speaker": "rani",
+        "text": "우리가 배운 과학으로 마을을 지켰어!"
+      },
+      {
+        "speaker": "hwanggu",
+        "text": "킁킁! 맑은 물 냄새다! 최고야!"
+      },
+      {
+        "speaker": "carp",
+        "text": "{village}의 모두가 고마워할 거란다."
+      }
+    ],
+    "later": "연습하고 다시 오렴. 할머니는 여기서 기다리마."
+  }
+}

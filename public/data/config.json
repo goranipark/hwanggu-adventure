@@ -1,0 +1,80 @@
+{
+  "title": "황구의 {village} 대모험",
+  "names": {
+    "village": "황지 마을",
+    "pond": "황지연못",
+    "sky": "뒷산 별빛 천문대",
+    "stream": "숲속 개울",
+    "lab": "마을 과학관",
+    "farm": "풍차 언덕 농장",
+    "skyOrb": "별빛 구슬",
+    "streamOrb": "숲빛 구슬",
+    "labOrb": "바람빛 구슬",
+    "farmOrb": "햇빛 구슬"
+  },
+  "characters": {
+    "hwanggu": "황구",
+    "rani": "라니",
+    "carp": "잉어 할머니",
+    "smog": "매연대장 스모그",
+    "cloud": "먹구름이",
+    "mud": "흙탕이",
+    "soot": "그을음이",
+    "heat": "뜨끈이",
+    "owl": "부엉이 박사",
+    "squirrel": "다람쥐",
+    "hiker": "길 잃은 등산객",
+    "frog": "산개구리",
+    "otter": "수달",
+    "minnow": "버들치",
+    "mole": "과학관장 두더지",
+    "parrot": "풍선 가게 앵무새",
+    "raccoon": "탁구 동아리 너구리",
+    "farmer": "배추 농부 할아버지",
+    "robot": "풍차 정비 로봇",
+    "bee": "꿀벌"
+  },
+  "regionOrder": [
+    "sky",
+    "stream",
+    "lab",
+    "farm"
+  ],
+  "classes": [
+    {
+      "code": "hjes41",
+      "label": "4학년 1반"
+    },
+    {
+      "code": "hjes42",
+      "label": "4학년 2반"
+    },
+    {
+      "code": "hjes43",
+      "label": "4학년 3반"
+    },
+    {
+      "code": "hjes44",
+      "label": "4학년 4반"
+    },
+    {
+      "code": "hjes45",
+      "label": "4학년 5반"
+    },
+    {
+      "code": "hjes46",
+      "label": "4학년 6반"
+    }
+  ],
+  "leaderboard": {
+    "mode": "off",
+    "endpoint": ""
+  },
+  "options": {
+    "readAloud": false,
+    "sfx": true,
+    "volume": 0.5,
+    "textSpeedMs": 30,
+    "hintAfterWrong": 2
+  }
+}

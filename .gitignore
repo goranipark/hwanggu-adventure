@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+tools/.env
+tools/asset-factory/output/
+*.log
+.DS_Store
+docs/
+.claude/

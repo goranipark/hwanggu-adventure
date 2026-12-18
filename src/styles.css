@@ -1,0 +1,809 @@
+/* 화면 바탕: 남는 테두리는 검은색 */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Galmuri11', sans-serif;
+  color: #f4f1e8;
+  -webkit-font-smoothing: none;
+  user-select: none;
+}
+
+/* 글씨 1픽셀 외곽선(#1A1420) */
+:root {
+  --outline: 1px 0 #1a1420, -1px 0 #1a1420, 0 1px #1a1420, 0 -1px #1a1420, 1px 1px #1a1420,
+    -1px -1px #1a1420, 1px -1px #1a1420, -1px 1px #1a1420;
+}
+
+#stage {
+  position: relative;
+  --s: 4;
+}
+
+/* 320×180 캔버스를 정수배로 키우고 픽셀이 번지지 않게 한다. */
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* HTML 층(대사·UI): 캔버스 위에 겹친다. */
+#overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#overlay button {
+  pointer-events: auto;
+}
+
+.label-layer,
+.hs-layer,
+.hud {
+  position: absolute;
+  inset: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 클릭 영역: 투명 버튼 */
+.hotspot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hotspot.locked {
+  cursor: not-allowed;
+}
+
+.hotspot:focus-visible {
+  outline: 2px dashed #ffd34e;
+}
+
+/* 색 상자 이름표 */
+.label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: var(--outline);
+}
+
+/* 마우스를 올렸을 때 뜨는 이름 */
+.tip {
+  position: absolute;
+  font-size: 22px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #ffd34e;
+  text-shadow: var(--outline);
+  pointer-events: none;
+}
+
+/* 하단 UI 버튼 */
+.ui-btn {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 22px;
+  color: #f4f1e8;
+  background: #1b1f3b;
+  border: 2px solid #e8c170;
+  cursor: pointer;
+  text-shadow: var(--outline);
+}
+
+.ui-btn:hover,
+.ui-btn:focus-visible {
+  color: #ffd34e;
+  border-color: #ffd34e;
+  outline: none;
+}
+
+.ui-btn:disabled {
+  color: #6b6f80;
+  border-color: #6b6f80;
+  cursor: default;
+}
+
+.corner-btn {
+  background: rgba(27, 31, 59, 0.85);
+}
+
+.slot {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #6b6f80;
+}
+
+.orb {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #6b6f80;
+  border-radius: 50%;
+}
+
+.orb.got {
+  border-color: #e8c170;
+}
+
+/* 제목·결투 판수: 갈무리14의 3배(42px), 3배 이하 화면에서는 2배(28px) */
+.title {
+  font-family: 'Galmuri14', sans-serif;
+  font-size: 28px;
+  text-shadow: var(--outline);
+}
+
+#stage[data-big='true'] .title {
+  font-size: 42px;
+}
+
+/* 대화 중 클릭을 받는 투명 판 */
+.catcher {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 머리 위 대사: 한 줄 20자, 최대 2줄 */
+.bubble {
+  position: absolute;
+  box-sizing: content-box;
+  max-width: 20em;
+  font-size: 22px;
+  line-height: 1.3;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-shadow: var(--outline);
+  pointer-events: none;
+}
+
+/* 하단 UI 자리의 선택지 (2열) */
+.choices {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--s) * 2px);
+  padding: calc(var(--s) * 3px);
+  background: #1b1f3b;
+  border-top: 2px solid #e8c170;
+}
+
+.choices[data-count='1'],
+.choices[data-count='2'] {
+  grid-template-columns: 1fr;
+}
+
+.choice {
+  margin: 0;
+  padding: 0 calc(var(--s) * 3px);
+  font-family: inherit;
+  font-size: 22px;
+  text-align: left;
+  color: #f4f1e8;
+  background: transparent;
+  border: 2px solid #6b6f80;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+}
+
+.choice:hover,
+.choice:focus-visible {
+  color: #ffd34e;
+  border-color: #ffd34e;
+  outline: none;
+}
+
+/* 결투 보기: 받아칠 말이 길어서 한 줄에 하나씩, 두 줄까지 줄바꿈 */
+.choices[data-layout='duel'] {
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+}
+
+.choices[data-layout='duel'] .choice {
+  white-space: normal;
+  word-break: keep-all;
+  line-height: 1.15;
+}
+
+/* 결투 점수판: ● 이긴 판, ✕ 진 판, ○ 남은 판 */
+.duel-score {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 calc(var(--s) * 4px);
+  font-size: 22px;
+  text-shadow: var(--outline);
+  pointer-events: none;
+}
+
+.duel-score .marks {
+  letter-spacing: 0.2em;
+  color: #ffd34e;
+}
+
+.duel-score .marks .lost {
+  color: #e0524a;
+}
+
+/* 받아칠 말 수첩 */
+.notebook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 6px;
+}
+
+.notebook-region {
+  margin-top: 4px;
+  color: #e8c170;
+}
+
+.notebook-row {
+  padding: 2px 8px;
+  border-left: 4px solid #5bbf5b;
+  word-break: keep-all;
+}
+
+.notebook-row.unknown {
+  border-left-color: #6b6f80;
+  color: #8e8a99;
+}
+
+.notebook-from {
+  color: #b8c4d6;
+}
+
+.notebook-empty {
+  color: #ffd34e;
+}
+
+/* 엔딩 기록 */
+.ending-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 24px;
+}
+
+.ending-name {
+  color: #ffe08a;
+}
+
+.ending-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px dotted #6b6f80;
+}
+
+.ending-value {
+  color: #5bbf5b;
+}
+
+/* 인벤토리 물건 */
+.inv-item {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.inv-item.selected {
+  outline: 2px solid #ffd34e;
+  outline-offset: -2px;
+}
+
+.item-icon {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.item-icon img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.item-fallback {
+  display: flex;
+  width: 80%;
+  height: 80%;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #1a1420;
+  background: #ffd34e;
+  border: 1px solid #1a1420;
+}
+
+.drag-ghost {
+  position: fixed;
+  width: 72px;
+  height: 72px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 10;
+}
+
+/* 받아칠 말을 배우면 수첩이 반짝이고 +1 */
+.notebook {
+  overflow: visible;
+}
+
+.notebook.flash {
+  animation: notebook-flash 1s steps(2, end) 1;
+}
+
+@keyframes notebook-flash {
+  0%,
+  100% {
+    border-color: #e8c170;
+  }
+  50% {
+    border-color: #ffd34e;
+    color: #ffd34e;
+  }
+}
+
+.plus-one {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -100%);
+  color: #ffd34e;
+  animation: plus-up 1s ease-out forwards;
+}
+
+@keyframes plus-up {
+  to {
+    transform: translate(-50%, -180%);
+    opacity: 0;
+  }
+}
+
+/* 시작 화면 */
+.start {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(27, 31, 59, 0.92);
+  pointer-events: auto;
+}
+
+.start .title {
+  margin: 0;
+  color: #ffd34e;
+}
+
+.start-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  font-size: 22px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 9em 12em;
+  align-items: center;
+  gap: 12px;
+}
+
+.field select,
+.field input {
+  font-family: inherit;
+  font-size: 22px;
+  padding: 4px 8px;
+  color: #1a1420;
+  background: #f4f1e8;
+  border: 2px solid #e8c170;
+}
+
+.start-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.start-buttons .ui-btn {
+  position: static;
+  padding: 6px 16px;
+}
+
+.start-message {
+  min-height: 1.3em;
+  margin: 0;
+  text-align: center;
+  color: #e0524a;
+  text-shadow: var(--outline);
+}
+
+/* ===== 퍼즐 창 ===== */
+.puzzle {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(27, 31, 59, 0.96);
+  border: 3px solid #e8c170;
+  pointer-events: auto;
+  font-size: 22px;
+}
+
+.puzzle-prompt {
+  line-height: 1.3;
+  color: #ffd34e;
+  text-shadow: var(--outline);
+  word-break: keep-all;
+}
+
+.puzzle-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.puzzle-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.puzzle-message {
+  flex: 1;
+  color: #ffd34e;
+}
+
+.puzzle-btn {
+  position: static;
+  padding: 4px 18px;
+}
+
+.puzzle-btn.primary {
+  background: #e8c170;
+  color: #1a1420;
+  text-shadow: none;
+}
+
+/* ○·✕: 색과 함께 기호로도 보여준다 */
+.puzzle-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 160px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: var(--outline);
+}
+
+.puzzle-mark.ok {
+  color: #5bbf5b;
+}
+
+.puzzle-mark.no {
+  color: #e0524a;
+}
+
+/* 카드 */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zone {
+  box-sizing: border-box;
+  border: 2px dashed #6b6f80;
+  padding: 4px;
+}
+
+.zone.pool {
+  border-color: transparent;
+  min-height: 52px;
+}
+
+.zone-label {
+  margin-bottom: 4px;
+  color: #e8c170;
+  font-size: 22px;
+}
+
+.zone-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.bucket-row,
+.slot-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.bucket-row .zone {
+  flex: 1;
+}
+
+.slot-row .zone {
+  flex: 1;
+  min-width: 0;
+}
+
+.slot-zone .zone-label {
+  font-size: 22px;
+  color: #6b6f80;
+}
+
+.arrow {
+  align-self: center;
+  color: #e8c170;
+}
+
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  color: #1a1420;
+  background: #f4f1e8;
+  border: 2px solid #1a1420;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.card.selected {
+  outline: 3px solid #ffd34e;
+}
+
+.card.wrong {
+  background: #f6c9c5;
+  border-color: #e0524a;
+}
+
+.card.wrong::after {
+  content: '✕';
+  margin-left: 4px;
+  color: #e0524a;
+}
+
+.card-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.card-ghost {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 20;
+}
+
+/* 잇기 */
+.match {
+  display: grid;
+  grid-template-columns: 1fr 80px 1fr;
+  gap: 4px;
+  height: 100%;
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.match-item.card {
+  padding: 2px 8px;
+}
+
+.match-item {
+  cursor: pointer;
+  word-break: keep-all;
+}
+
+.match-item.linked {
+  background: #fff3c4;
+}
+
+.match-lines {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 장면에서 찾기 */
+.find {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  border: 2px solid #6b6f80;
+  overflow: hidden;
+}
+
+.find.night {
+  background: #0b1030;
+}
+
+.find.day {
+  background: #2f7a3e;
+}
+
+.find-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.find-lines line {
+  stroke: #7b8be0;
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.spot {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.spot-box {
+  color: #1a1420;
+  background: #e9e4d8;
+  border: 2px solid #1a1420;
+}
+
+.spot-star {
+  width: 36px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 0;
+}
+
+.spot-star::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 5px);
+  height: calc(var(--r) * 5px);
+  transform: translate(-50%, -50%);
+  background: #f5e6a8;
+  border-radius: 50%;
+}
+
+.spot.selected {
+  outline: 3px solid #ffd34e;
+}
+
+.spot.wrong {
+  outline: 3px solid #e0524a;
+}
+
+/* 실험 고르기 보기 */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 22px;
+  color: #1a1420;
+  background: #f4f1e8;
+  border: 2px solid #1a1420;
+  cursor: pointer;
+}
+
+.option:hover,
+.option:focus-visible {
+  outline: 3px solid #ffd34e;
+}
+
+.option.wrong {
+  background: #f6c9c5;
+  border-color: #e0524a;
+}
+
+/* 킁킁: 누를 수 있는 곳이 잠깐 반짝 (초당 2회) */
+.puzzle.sniff .card,
+.puzzle.sniff .zone,
+.puzzle.sniff .spot,
+.puzzle.sniff .option {
+  animation: sniff-blink 0.5s steps(2, end) 2;
+}
+
+@keyframes sniff-blink {
+  50% {
+    outline: 3px solid #ffd34e;
+  }
+}
+
+/* 데이터를 못 불러왔을 때 오류 표시 */
+.fatal {
+  position: fixed;
+  inset: auto 16px 16px 16px;
+  padding: 12px;
+  color: #fff;
+  background: #e0524a;
+  font: 16px monospace;
+  white-space: pre-wrap;
+}
+
+/* 시작할 때 그림 불러오기 진행 표시 */
+.loading-box {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1b1f3b;
+  border: 2px solid #e8c170;
+  color: #f4f1e8;
+  font-size: 22px;
+  z-index: 50;
+}

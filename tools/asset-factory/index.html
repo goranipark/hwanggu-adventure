@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>애셋 공장</title>
+<style>
+  body { font-family: system-ui, 'Malgun Gothic', sans-serif; margin: 0; background: #1b1f3b; color: #f4f1e8; }
+  header { padding: 12px 20px; background: #12152b; border-bottom: 2px solid #e8c170; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; color: #e8c170; }
+  nav button { margin-right: 6px; }
+  main { padding: 16px 20px 80px; }
+  button { font: inherit; background: #2b3160; color: #f4f1e8; border: 1px solid #e8c170; border-radius: 4px; padding: 6px 12px; cursor: pointer; }
+  button:hover { background: #3a4180; }
+  button.primary { background: #e8c170; color: #1b1f3b; font-weight: 700; }
+  button:disabled { opacity: .4; cursor: default; }
+  nav button.on { background: #e8c170; color: #1b1f3b; }
+  .note { color: #b8c4d6; font-size: 14px; margin: 4px 0 12px; }
+  .row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #2b3160; }
+  .row h3 { margin: 0 0 6px; font-size: 16px; width: 150px; flex: none; }
+  .cands { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cand { border: 3px solid transparent; border-radius: 4px; cursor: pointer; background: #333; }
+  .cand.picked { border-color: #ffd34e; }
+  .cand img { display: block; max-height: 160px; max-width: 280px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .tile { background: #12152b; border: 1px solid #2b3160; border-radius: 4px; padding: 8px; font-size: 13px; }
+  .tile .pix { image-rendering: pixelated; background: repeating-conic-gradient(#555 0 25%, #777 0 50%) 0 0 / 8px 8px; display: block; margin: 4px auto; }
+  .tile.missing { opacity: .55; }
+  .tile label { display: flex; gap: 6px; align-items: center; }
+  #log { position: fixed; bottom: 0; left: 0; right: 0; background: #12152b; border-top: 1px solid #e8c170; padding: 6px 20px; font-size: 14px; min-height: 22px; }
+  .warn { color: #ffd34e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>애셋 공장</h1>
+  <nav>
+    <button data-tab="style">1. 그림체 고르기</button>
+    <button data-tab="chars">2. 캐릭터 고르기</button>
+    <button data-tab="auto">3. 나머지 자동 생성</button>
+    <button data-tab="review">4. 검토하기</button>
+  </nav>
+  <span id="info" class="note"></span>
+</header>
+<main id="main"></main>
+<div id="log"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

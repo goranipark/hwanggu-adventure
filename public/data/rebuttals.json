@@ -1,0 +1,73 @@
+{
+  "rules": {
+    "minion": { "claims": "region", "toWin": 2, "choices": 4 },
+    "boss": { "claimPool": 8, "claimsPerDuel": 5, "toWin": 3, "choices": 4 },
+    "onLose": "retry_shuffled"
+  },
+  "rebuttals": [
+    {
+      "id": "rb_moon_light",
+      "region": "sky",
+      "teacher": "owl",
+      "text": "달은 햇빛을 반사해서 밝게 보이는 거야!",
+      "minionClaim": "달은 스스로 빛을 내는 거라고!",
+      "bossClaim": "밤하늘에서 제일 밝은 달은 활활 타는 불덩이다!"
+    },
+    {
+      "id": "rb_polaris",
+      "region": "sky",
+      "teacher": "hiker",
+      "text": "북극성은 제일 밝진 않지만 늘 북쪽 하늘에 있어서 방향을 알려 줘!",
+      "minionClaim": "북극성은 하늘에서 제일 밝은 별이지!",
+      "bossClaim": "가장 반짝이는 별만 따라가면 북쪽이 나온다!"
+    },
+    {
+      "id": "rb_producer",
+      "region": "stream",
+      "teacher": "frog",
+      "text": "식물은 햇빛 등을 이용해 스스로 양분을 만드는 생산자야!",
+      "minionClaim": "식물도 다른 생물을 먹어야 살 수 있어!",
+      "bossClaim": "토끼풀은 몰래 벌레를 잡아먹고 크는 거다!"
+    },
+    {
+      "id": "rb_decomposer",
+      "region": "stream",
+      "teacher": "otter",
+      "text": "분해자는 죽은 생물을 분해해서 자연으로 되돌려 보내!",
+      "minionClaim": "곰팡이랑 버섯은 아무 쓸모가 없어!",
+      "bossClaim": "버섯을 싹 없애야 숲이 깨끗해진다!"
+    },
+    {
+      "id": "rb_gas_weight",
+      "region": "lab",
+      "teacher": "mole",
+      "text": "공기를 넣으면 더 무거워져. 기체도 무게가 있어!",
+      "minionClaim": "공기는 눈에 안 보이니까 무게도 없어!",
+      "bossClaim": "페트병에 공기를 아무리 넣어도 저울 눈금은 꼼짝 안 한다!"
+    },
+    {
+      "id": "rb_pressure",
+      "region": "lab",
+      "teacher": "raccoon",
+      "text": "압력을 세게 하면 기체의 부피가 줄어들어!",
+      "minionClaim": "주사기를 꾹 눌러도 공기 부피는 그대로야!",
+      "bossClaim": "막힌 주사기를 세게 누르면 안의 공기가 더 커진다!"
+    },
+    {
+      "id": "rb_human_activity",
+      "region": "farm",
+      "teacher": "robot",
+      "text": "숲을 훼손하고 물과 에너지를 낭비하는 사람의 활동이 기후변화를 심하게 만들어!",
+      "minionClaim": "기후변화는 사람이랑 아무 상관없어!",
+      "bossClaim": "나무를 다 베고 일회용품을 펑펑 써도 지구는 끄떡없다!"
+    },
+    {
+      "id": "rb_sea_level",
+      "region": "farm",
+      "teacher": "bee",
+      "text": "해수면이 높아지면 바닷가 마을과 땅이 물에 잠길 수 있어!",
+      "minionClaim": "해수면이 높아져도 우리 생활은 아무렇지 않아!",
+      "bossClaim": "빙하가 녹아서 바다가 차오르면 바닷가에서 수영만 더 신나게 할 수 있다!"
+    }
+  ]
+}

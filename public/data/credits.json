@@ -1,0 +1,23 @@
+{
+  "credits": [
+    {
+      "what": "만든 사람",
+      "author": "황지초등학교 4학년"
+    },
+    {
+      "what": "글꼴 갈무리11·갈무리14",
+      "author": "Lee Minseo (quiple)",
+      "license": "SIL Open Font License 1.1",
+      "url": "https://github.com/quiple/galmuri",
+      "file": "assets/fonts/OFL.md"
+    },
+    {
+      "what": "그림",
+      "author": "Google Gemini 이미지 생성으로 만들고 직접 보정"
+    },
+    {
+      "what": "소리",
+      "author": "게임 안에서 직접 만든 칩튠(Web Audio)"
+    }
+  ]
+}

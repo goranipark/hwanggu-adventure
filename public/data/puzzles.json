@@ -1,0 +1,595 @@
+{
+  "items": [
+    { "id": "item_lens", "name": "망원경 렌즈", "region": "sky", "puzzle": "sky_moon" },
+    { "id": "item_planet_box", "name": "행성 모형 상자", "region": "sky", "puzzle": "sky_planet" },
+    { "id": "item_star_map", "name": "별자리 지도", "region": "sky", "puzzle": "sky_polaris" },
+    { "id": "item_magnifier", "name": "관찰 돋보기", "region": "stream", "puzzle": "stream_sort" },
+    { "id": "item_food_web", "name": "먹이 그물 카드", "region": "stream", "puzzle": "stream_food" },
+    { "id": "item_water_bottle", "name": "맑은 물 병", "region": "stream", "puzzle": "stream_pollution" },
+    { "id": "item_pump", "name": "공기 펌프", "region": "lab", "puzzle": "lab_weight" },
+    { "id": "item_balloon", "name": "헬륨 풍선", "region": "lab", "puzzle": "lab_use" },
+    { "id": "item_pingpong", "name": "찌그러진 탁구공", "region": "lab", "puzzle": "lab_temp" },
+    { "id": "item_record", "name": "기후 기록장", "region": "farm", "puzzle": "farm_events" },
+    { "id": "item_pinwheel", "name": "바람개비 부품", "region": "farm", "puzzle": "farm_action" },
+    { "id": "item_seeds", "name": "꽃씨 봉투", "region": "farm", "puzzle": "farm_impact" }
+  ],
+  "puzzles": [
+    {
+      "id": "sky_moon",
+      "versions": [
+        {
+          "id": "A",
+          "type": "order",
+          "prompt": "달 카드 5장을 밤하늘에 보이는 순서대로 놓아 주세요.",
+          "arrows": true,
+          "cards": [
+            { "id": "c1", "label": "초승달", "icon": "moon:waxing-crescent" },
+            { "id": "c2", "label": "상현달", "icon": "moon:first-quarter" },
+            { "id": "c3", "label": "보름달", "icon": "moon:full" },
+            { "id": "c4", "label": "하현달", "icon": "moon:last-quarter" },
+            { "id": "c5", "label": "그믐달", "icon": "moon:waning-crescent" }
+          ],
+          "answer": ["c1", "c2", "c3", "c4", "c5"],
+          "hint": "달은 오른쪽부터 차오르는 것 같아.",
+          "explain": "달은 초승달 → 상현달 → 보름달 → 하현달 → 그믐달 순서로 모양이 바뀌어. 오른쪽부터 차올라 보름달이 되고, 다시 오른쪽부터 줄어들어."
+        },
+        {
+          "id": "B",
+          "type": "match",
+          "prompt": "음력 날짜 카드와 그날 보이는 달 모양을 이어 주세요.",
+          "left": [
+            { "id": "d3", "label": "음력 3~4일" },
+            { "id": "d7", "label": "음력 7~8일" },
+            { "id": "d15", "label": "음력 15일" },
+            { "id": "d22", "label": "음력 22~23일" }
+          ],
+          "right": [
+            { "id": "m1", "label": "초승달", "icon": "moon:waxing-crescent" },
+            { "id": "m2", "label": "상현달", "icon": "moon:first-quarter" },
+            { "id": "m3", "label": "보름달", "icon": "moon:full" },
+            { "id": "m4", "label": "하현달", "icon": "moon:last-quarter" }
+          ],
+          "pairs": { "d3": "m1", "d7": "m2", "d15": "m3", "d22": "m4" },
+          "hint": "음력 15일쯤에는 달이 가장 둥글게 보여.",
+          "explain": "음력 3~4일은 초승달, 7~8일은 상현달, 15일은 보름달, 22~23일은 하현달이야."
+        },
+        {
+          "id": "C",
+          "type": "match",
+          "prompt": "달 표면 사진의 두 곳에 알맞은 이름표를 붙여 주세요.",
+          "left": [
+            { "id": "dark", "label": "어둡게 보이는 넓은 곳" },
+            { "id": "round", "label": "둥글게 파인 곳" }
+          ],
+          "right": [
+            { "id": "sea", "label": "달의 바다" },
+            { "id": "crater", "label": "충돌 구덩이" }
+          ],
+          "pairs": { "dark": "sea", "round": "crater" },
+          "hint": "달 표면에서 어둡게 보이는 곳을 「바다」라고 불러.",
+          "explain": "달 표면에서 어둡게 보이는 넓은 곳은 달의 바다, 둥글게 파인 곳은 충돌 구덩이야."
+        }
+      ]
+    },
+    {
+      "id": "sky_planet",
+      "versions": [
+        {
+          "id": "A",
+          "type": "sort",
+          "prompt": "행성 8개를 두 바구니에 나눠 담아 주세요.",
+          "buckets": [
+            { "id": "rock", "label": "표면이 단단한 땅" },
+            { "id": "gas", "label": "표면이 기체" }
+          ],
+          "cards": [
+            { "id": "mercury", "label": "수성", "icon": "planet:mercury", "bucket": "rock" },
+            { "id": "venus", "label": "금성", "icon": "planet:venus", "bucket": "rock" },
+            { "id": "earth", "label": "지구", "icon": "planet:earth", "bucket": "rock" },
+            { "id": "mars", "label": "화성", "icon": "planet:mars", "bucket": "rock" },
+            { "id": "jupiter", "label": "목성", "icon": "planet:jupiter", "bucket": "gas" },
+            { "id": "saturn", "label": "토성", "icon": "planet:saturn", "bucket": "gas" },
+            { "id": "uranus", "label": "천왕성", "icon": "planet:uranus", "bucket": "gas" },
+            { "id": "neptune", "label": "해왕성", "icon": "planet:neptune", "bucket": "gas" }
+          ],
+          "hint": "우리가 사는 지구는 땅을 밟을 수 있는 행성이야.",
+          "explain": "표면이 단단한 땅인 행성은 수성·금성·지구·화성이고, 표면이 기체인 행성은 목성·토성·천왕성·해왕성이야."
+        },
+        {
+          "id": "B",
+          "type": "select",
+          "prompt": "카드 중에서 태양계 구성원만 상자에 담아 주세요.",
+          "boxLabel": "태양계 구성원",
+          "cards": [
+            { "id": "sun", "label": "태양", "icon": "planet:sun", "correct": true },
+            { "id": "mars", "label": "화성", "icon": "planet:mars", "correct": true },
+            { "id": "moon", "label": "달", "icon": "planet:moon", "correct": true },
+            { "id": "comet", "label": "혜성", "icon": "planet:comet", "correct": true },
+            { "id": "asteroid", "label": "소행성", "icon": "planet:asteroid", "correct": true },
+            { "id": "polaris", "label": "북극성", "icon": "planet:star", "correct": false }
+          ],
+          "hint": "태양계는 태양과 그 둘레를 도는 것들이야. 하나만 빼면 돼.",
+          "explain": "태양, 화성, 달, 혜성, 소행성은 태양계 구성원이야. 북극성은 태양계 밖에 있는 별이야."
+        },
+        {
+          "id": "C",
+          "type": "select",
+          "prompt": "고리가 있는 행성을 모두 골라 담아 주세요.",
+          "boxLabel": "고리가 있는 행성",
+          "cards": [
+            { "id": "mercury", "label": "수성", "icon": "planet:mercury", "correct": false },
+            { "id": "venus", "label": "금성", "icon": "planet:venus", "correct": false },
+            { "id": "earth", "label": "지구", "icon": "planet:earth", "correct": false },
+            { "id": "mars", "label": "화성", "icon": "planet:mars", "correct": false },
+            { "id": "jupiter", "label": "목성", "icon": "planet:jupiter", "correct": true },
+            { "id": "saturn", "label": "토성", "icon": "planet:saturn", "correct": true },
+            { "id": "uranus", "label": "천왕성", "icon": "planet:uranus", "correct": true },
+            { "id": "neptune", "label": "해왕성", "icon": "planet:neptune", "correct": true }
+          ],
+          "hint": "고리가 있는 행성은 토성 하나만이 아니야.",
+          "explain": "목성·토성·천왕성·해왕성은 모두 고리가 있어. 토성의 고리가 가장 잘 보일 뿐이야."
+        }
+      ]
+    },
+    {
+      "id": "sky_polaris",
+      "versions": [
+        {
+          "id": "A",
+          "type": "find",
+          "prompt": "북두칠성 국자 끝 두 별을 잇고, 그 거리의 5배쯤 가면 있는 별을 눌러 주세요.",
+          "view": [200, 110],
+          "night": true,
+          "lines": [
+            [57, 86, 60, 100], [60, 100, 76, 104], [76, 104, 79, 90], [79, 90, 57, 86],
+            [79, 90, 95, 88], [95, 88, 110, 84], [110, 84, 126, 90]
+          ],
+          "spots": [
+            { "id": "polaris", "x": 42, "y": 16, "r": 2, "correct": true },
+            { "id": "dubhe", "x": 57, "y": 86, "r": 2 },
+            { "id": "merak", "x": 60, "y": 100, "r": 2 },
+            { "id": "phecda", "x": 76, "y": 104, "r": 2 },
+            { "id": "megrez", "x": 79, "y": 90, "r": 2 },
+            { "id": "alioth", "x": 95, "y": 88, "r": 2 },
+            { "id": "mizar", "x": 110, "y": 84, "r": 2 },
+            { "id": "alkaid", "x": 126, "y": 90, "r": 2 },
+            { "id": "bright", "x": 150, "y": 20, "r": 4 },
+            { "id": "s1", "x": 20, "y": 40, "r": 1 },
+            { "id": "s2", "x": 120, "y": 40, "r": 1 },
+            { "id": "s3", "x": 170, "y": 70, "r": 2 },
+            { "id": "s4", "x": 25, "y": 85, "r": 1 },
+            { "id": "s5", "x": 90, "y": 30, "r": 2 }
+          ],
+          "hint": "국자 모양 끝에 있는 두 별을 이어서 위쪽으로 쭉 늘려 봐.",
+          "explain": "북두칠성 국자 끝 두 별을 이은 거리의 5배쯤 가면 북극성이 있어. 북극성은 제일 밝지는 않아."
+        },
+        {
+          "id": "B",
+          "type": "find",
+          "prompt": "W 자 모양 카시오페이아자리로 북극성을 찾아 눌러 주세요.",
+          "view": [200, 110],
+          "night": true,
+          "lines": [[110, 86, 116, 96], [116, 96, 122, 90], [122, 90, 128, 96], [128, 96, 134, 86]],
+          "spots": [
+            { "id": "polaris", "x": 122, "y": 14, "r": 2, "correct": true },
+            { "id": "c1", "x": 110, "y": 86, "r": 2 },
+            { "id": "c2", "x": 116, "y": 96, "r": 2 },
+            { "id": "c3", "x": 122, "y": 90, "r": 2 },
+            { "id": "c4", "x": 128, "y": 96, "r": 2 },
+            { "id": "c5", "x": 134, "y": 86, "r": 2 },
+            { "id": "bright", "x": 40, "y": 30, "r": 4 },
+            { "id": "s1", "x": 170, "y": 40, "r": 1 },
+            { "id": "s2", "x": 80, "y": 50, "r": 2 },
+            { "id": "s3", "x": 20, "y": 90, "r": 1 },
+            { "id": "s4", "x": 180, "y": 95, "r": 2 },
+            { "id": "s5", "x": 160, "y": 15, "r": 1 }
+          ],
+          "hint": "W 자의 가운데 별에서 위쪽으로 쭉 올라가 봐.",
+          "explain": "카시오페이아자리 W 자의 바깥 두 선을 늘려 만나는 점과 가운데 별을 잇고, 그 거리의 5배쯤 가면 북극성이 있어."
+        },
+        {
+          "id": "C",
+          "type": "choose",
+          "prompt": "북극성을 찾았어요! 북쪽으로 가는 길은 어느 길일까요?",
+          "options": [
+            { "id": "polaris", "label": "북극성 쪽 길", "correct": true },
+            { "id": "bright", "label": "가장 밝은 별 쪽 길" },
+            { "id": "moon", "label": "달이 떠 있는 쪽 길" }
+          ],
+          "hint": "북극성은 늘 북쪽 하늘에 있어.",
+          "explain": "북극성은 늘 북쪽 하늘에 있어서 방향을 알려 줘. 그러니까 북극성 쪽 길이 북쪽이야."
+        }
+      ]
+    },
+    {
+      "id": "stream_sort",
+      "versions": [
+        {
+          "id": "A",
+          "type": "sort",
+          "prompt": "숲에 있는 것들을 생물 요소와 비생물 요소로 나눠 담아 주세요.",
+          "buckets": [
+            { "id": "living", "label": "생물 요소" },
+            { "id": "nonliving", "label": "비생물 요소" }
+          ],
+          "cards": [
+            { "id": "oak", "label": "상수리나무", "bucket": "living" },
+            { "id": "beetle", "label": "사슴벌레", "bucket": "living" },
+            { "id": "snake", "label": "뱀", "bucket": "living" },
+            { "id": "mushroom", "label": "버섯", "bucket": "living" },
+            { "id": "bulbul", "label": "직박구리", "bucket": "living" },
+            { "id": "sun", "label": "햇빛", "bucket": "nonliving" },
+            { "id": "soil", "label": "흙", "bucket": "nonliving" },
+            { "id": "air", "label": "공기", "bucket": "nonliving" }
+          ],
+          "hint": "살아 있는 것과 살아 있지 않은 것으로 나눠 봐.",
+          "explain": "상수리나무·사슴벌레·뱀·버섯·직박구리는 생물 요소이고, 햇빛·흙·공기는 비생물 요소야."
+        },
+        {
+          "id": "B",
+          "type": "sort",
+          "prompt": "개울에 있는 것들을 생물 요소와 비생물 요소로 나눠 담아 주세요.",
+          "buckets": [
+            { "id": "living", "label": "생물 요소" },
+            { "id": "nonliving", "label": "비생물 요소" }
+          ],
+          "cards": [
+            { "id": "snail", "label": "다슬기", "bucket": "living" },
+            { "id": "duck", "label": "오리", "bucket": "living" },
+            { "id": "hornwort", "label": "붕어마름", "bucket": "living" },
+            { "id": "cattail", "label": "부들", "bucket": "living" },
+            { "id": "heron", "label": "왜가리", "bucket": "living" },
+            { "id": "water", "label": "물", "bucket": "nonliving" },
+            { "id": "sun", "label": "햇빛", "bucket": "nonliving" },
+            { "id": "air", "label": "공기", "bucket": "nonliving" }
+          ],
+          "hint": "물속 식물도 살아 있는 생물이야.",
+          "explain": "다슬기·오리·붕어마름·부들·왜가리는 생물 요소이고, 물·햇빛·공기는 비생물 요소야."
+        }
+      ]
+    },
+    {
+      "id": "stream_food",
+      "versions": [
+        {
+          "id": "A",
+          "type": "choose",
+          "prompt": "「토끼풀 → 애벌레 → (   ) → 뱀」 빈칸에 들어갈 생물을 골라 주세요.",
+          "options": [
+            { "id": "frog", "label": "개구리", "correct": true },
+            { "id": "clover", "label": "토끼풀" },
+            { "id": "soil", "label": "흙" },
+            { "id": "mushroom", "label": "버섯" }
+          ],
+          "hint": "애벌레를 먹고, 뱀에게 먹히는 생물을 찾아봐.",
+          "explain": "토끼풀 → 애벌레 → 개구리 → 뱀처럼 먹고 먹히는 관계가 이어져. 직박구리도 들어갈 수 있어."
+        },
+        {
+          "id": "B",
+          "type": "order",
+          "prompt": "토끼풀·토끼·뱀을 먹히는 것에서 먹는 것 순서로 놓아 화살표를 이어 주세요.",
+          "arrows": true,
+          "cards": [
+            { "id": "clover", "label": "토끼풀" },
+            { "id": "rabbit", "label": "토끼" },
+            { "id": "snake", "label": "뱀" }
+          ],
+          "answer": ["clover", "rabbit", "snake"],
+          "hint": "화살표는 먹히는 것에서 먹는 것 쪽으로 가.",
+          "explain": "토끼풀 → 토끼 → 뱀. 토끼가 토끼풀을 먹고, 뱀이 토끼를 먹어."
+        },
+        {
+          "id": "C",
+          "type": "sort",
+          "prompt": "생물 카드를 생산자·소비자·분해자로 나눠 담아 주세요.",
+          "buckets": [
+            { "id": "producer", "label": "생산자" },
+            { "id": "consumer", "label": "소비자" },
+            { "id": "decomposer", "label": "분해자" }
+          ],
+          "cards": [
+            { "id": "clover", "label": "토끼풀", "bucket": "producer" },
+            { "id": "oak", "label": "상수리나무", "bucket": "producer" },
+            { "id": "rabbit", "label": "토끼", "bucket": "consumer" },
+            { "id": "snake", "label": "뱀", "bucket": "consumer" },
+            { "id": "mushroom", "label": "버섯", "bucket": "decomposer" },
+            { "id": "mold", "label": "곰팡이", "bucket": "decomposer" }
+          ],
+          "hint": "스스로 양분을 만드는 생물이 생산자야.",
+          "explain": "토끼풀·상수리나무는 생산자, 토끼·뱀은 소비자, 버섯·곰팡이는 죽은 생물을 분해하는 분해자야."
+        }
+      ]
+    },
+    {
+      "id": "stream_pollution",
+      "versions": [
+        {
+          "id": "A",
+          "type": "find",
+          "prompt": "개울물을 더럽히는 원인 3개를 찾아 눌러 주세요.",
+          "view": [200, 110],
+          "spots": [
+            { "id": "factory", "x": 10, "y": 20, "w": 44, "h": 22, "label": "공장 폐수", "correct": true },
+            { "id": "sewage", "x": 140, "y": 16, "w": 50, "h": 22, "label": "생활 하수", "correct": true },
+            { "id": "trash", "x": 78, "y": 78, "w": 50, "h": 22, "label": "버려진 쓰레기", "correct": true },
+            { "id": "fish", "x": 20, "y": 74, "w": 40, "h": 22, "label": "물고기" },
+            { "id": "willow", "x": 72, "y": 10, "w": 50, "h": 22, "label": "버드나무" },
+            { "id": "rock", "x": 146, "y": 76, "w": 40, "h": 22, "label": "바위" },
+            { "id": "duck", "x": 84, "y": 44, "w": 34, "h": 22, "label": "오리" }
+          ],
+          "hint": "사람이 흘려보내거나 버린 것을 찾아봐.",
+          "explain": "공장 폐수, 생활 하수, 버려진 쓰레기가 개울물을 더럽혀."
+        },
+        {
+          "id": "B",
+          "type": "match",
+          "prompt": "오염 종류와 그 원인을 이어 주세요.",
+          "left": [
+            { "id": "air", "label": "대기오염" },
+            { "id": "water", "label": "수질오염" },
+            { "id": "soil", "label": "토양오염" }
+          ],
+          "right": [
+            { "id": "smoke", "label": "자동차·공장 매연" },
+            { "id": "sewage", "label": "폐수·생활 하수" },
+            { "id": "pesticide", "label": "농약·쓰레기" }
+          ],
+          "pairs": { "air": "smoke", "water": "sewage", "soil": "pesticide" },
+          "hint": "대기는 공기, 수질은 물, 토양은 흙이야.",
+          "explain": "대기오염은 자동차·공장 매연, 수질오염은 폐수·생활 하수, 토양오염은 농약·쓰레기 때문에 생겨."
+        },
+        {
+          "id": "C",
+          "type": "select",
+          "prompt": "생태계를 지키는 행동 카드만 골라 담아 주세요.",
+          "boxLabel": "생태계를 지키는 행동",
+          "cards": [
+            { "id": "less_trash", "label": "쓰레기 줄이기", "correct": true },
+            { "id": "less_plastic", "label": "플라스틱 덜 쓰기", "correct": true },
+            { "id": "dump", "label": "개울에 쓰레기 버리기", "correct": false },
+            { "id": "pesticide", "label": "농약 많이 뿌리기", "correct": false },
+            { "id": "wastewater", "label": "공장 폐수 흘려보내기", "correct": false }
+          ],
+          "hint": "생물이 사는 곳을 더럽히지 않는 행동을 골라 봐.",
+          "explain": "쓰레기 줄이기, 플라스틱 덜 쓰기처럼 환경을 덜 더럽히는 행동이 생태계를 지켜."
+        }
+      ]
+    },
+    {
+      "id": "lab_weight",
+      "versions": [
+        {
+          "id": "A",
+          "type": "choose",
+          "prompt": "공기 주입 마개를 끼운 페트병을 전자저울에 올렸어요. 공기를 넣기 전과 넣은 후, 어느 쪽이 더 무거울까요?",
+          "options": [
+            { "id": "after", "label": "공기를 넣은 후", "correct": true },
+            { "id": "before", "label": "공기를 넣기 전" },
+            { "id": "same", "label": "똑같다" }
+          ],
+          "hint": "공기도 눈에 안 보일 뿐 무게가 있어.",
+          "explain": "공기를 넣은 후가 더 무거워. 기체도 무게가 있어."
+        },
+        {
+          "id": "B",
+          "type": "choose",
+          "prompt": "공기를 넣은 페트병에서 공기를 뺐어요. 무게는 어떻게 됐을까요?",
+          "options": [
+            { "id": "lighter", "label": "가벼워졌다", "correct": true },
+            { "id": "heavier", "label": "무거워졌다" },
+            { "id": "same", "label": "그대로다" }
+          ],
+          "hint": "공기를 넣으면 무거워졌지? 그럼 빼면?",
+          "explain": "공기를 빼면 가벼워져. 기체도 무게가 있기 때문이야."
+        }
+      ]
+    },
+    {
+      "id": "lab_use",
+      "versions": [
+        {
+          "id": "A",
+          "type": "match",
+          "prompt": "기체와 그 쓰임새를 이어 주세요.",
+          "left": [
+            { "id": "oxygen", "label": "산소" },
+            { "id": "co2", "label": "이산화 탄소" },
+            { "id": "helium", "label": "헬륨" },
+            { "id": "hydrogen", "label": "수소" }
+          ],
+          "right": [
+            { "id": "tank", "label": "휴대용 산소통·고압 산소 치료 장치" },
+            { "id": "soda", "label": "탄산음료" },
+            { "id": "balloon", "label": "풍선·비행선" },
+            { "id": "fuel", "label": "친환경 연료" }
+          ],
+          "pairs": { "oxygen": "tank", "co2": "soda", "helium": "balloon", "hydrogen": "fuel" },
+          "hint": "헬륨은 공기보다 가벼워서 위로 떠.",
+          "explain": "산소는 휴대용 산소통·고압 산소 치료 장치, 이산화 탄소는 탄산음료, 헬륨은 풍선·비행선, 수소는 친환경 연료에 쓰여."
+        },
+        {
+          "id": "B",
+          "type": "match",
+          "prompt": "기체의 성질 카드와 기체를 이어 주세요.",
+          "left": [
+            { "id": "p1", "label": "숨 쉬는 데 필요하고 다른 물질이 타는 것을 도움" },
+            { "id": "p2", "label": "공기보다 가벼워 위로 뜸" },
+            { "id": "p3", "label": "음료에서 톡 쏘는 느낌을 냄" }
+          ],
+          "right": [
+            { "id": "oxygen", "label": "산소" },
+            { "id": "helium", "label": "헬륨" },
+            { "id": "co2", "label": "이산화 탄소" }
+          ],
+          "pairs": { "p1": "oxygen", "p2": "helium", "p3": "co2" },
+          "hint": "탄산음료의 톡 쏘는 맛은 이산화 탄소 때문이야.",
+          "explain": "산소는 숨 쉬는 데 필요하고 다른 물질이 타는 것을 도와. 헬륨은 공기보다 가벼워 위로 뜨고, 이산화 탄소는 음료에서 톡 쏘는 느낌을 내."
+        }
+      ]
+    },
+    {
+      "id": "lab_temp",
+      "versions": [
+        {
+          "id": "A",
+          "type": "choose",
+          "prompt": "찌그러진 탁구공을 펴려면 어디에 넣어야 할까요?",
+          "options": [
+            { "id": "hot", "label": "뜨거운 물", "correct": true },
+            { "id": "ice", "label": "얼음물" }
+          ],
+          "hint": "온도가 높아지면 탁구공 안 공기의 부피가 어떻게 될까?",
+          "explain": "뜨거운 물에 넣으면 탁구공 안 공기의 온도가 높아져 부피가 늘어나서 탁구공이 펴져."
+        },
+        {
+          "id": "B",
+          "type": "choose",
+          "prompt": "뚜껑을 닫은 페트병을 냉장고에 넣어 두었어요. 페트병은 어떻게 됐을까요?",
+          "options": [
+            { "id": "dent", "label": "찌그러졌다", "correct": true },
+            { "id": "swell", "label": "부풀어 올랐다" },
+            { "id": "same", "label": "그대로다" }
+          ],
+          "hint": "차가워지면 공기의 부피는 늘어날까, 줄어들까?",
+          "explain": "온도가 낮아지면 기체의 부피가 줄어들어서 페트병이 찌그러져."
+        },
+        {
+          "id": "C",
+          "type": "choose",
+          "prompt": "더운 여름날 과자 봉지를 햇빛 아래에 두었어요. 과자 봉지는 어떻게 됐을까요?",
+          "options": [
+            { "id": "swell", "label": "부풀어 올랐다", "correct": true },
+            { "id": "dent", "label": "찌그러졌다" },
+            { "id": "same", "label": "그대로다" }
+          ],
+          "hint": "뜨거워지면 공기의 부피는 늘어날까, 줄어들까?",
+          "explain": "온도가 높아지면 기체의 부피가 늘어나서 과자 봉지가 부풀어 올라."
+        }
+      ]
+    },
+    {
+      "id": "farm_events",
+      "versions": [
+        {
+          "id": "A",
+          "type": "match",
+          "prompt": "기후변화 현상 그림과 이름을 이어 주세요.",
+          "left": [
+            { "id": "e1", "label": "땅이 쩍쩍 갈라진 밭" },
+            { "id": "e2", "label": "뜨거운 햇볕에 사람들이 지친 거리" },
+            { "id": "e3", "label": "눈이 지붕까지 쌓인 마을" },
+            { "id": "e4", "label": "강물이 꽁꽁 언 몹시 추운 날" },
+            { "id": "e5", "label": "물에 잠긴 논과 길" }
+          ],
+          "right": [
+            { "id": "drought", "label": "가뭄" },
+            { "id": "heatwave", "label": "폭염" },
+            { "id": "snow", "label": "폭설" },
+            { "id": "cold", "label": "한파" },
+            { "id": "flood", "label": "홍수" }
+          ],
+          "pairs": { "e1": "drought", "e2": "heatwave", "e3": "snow", "e4": "cold", "e5": "flood" },
+          "hint": "비가 오래 안 오면 가뭄, 비가 한꺼번에 많이 오면 홍수야.",
+          "explain": "갈라진 밭은 가뭄, 지친 거리는 폭염, 눈이 쌓인 마을은 폭설, 꽁꽁 언 날은 한파, 물에 잠긴 논은 홍수야."
+        },
+        {
+          "id": "B",
+          "type": "match",
+          "prompt": "할아버지 이야기와 기후변화 현상을 이어 주세요.",
+          "left": [
+            { "id": "s1", "label": "비가 오랫동안 안 와서 밭이 갈라졌어" },
+            { "id": "s2", "label": "며칠째 너무 더워서 다들 지쳤지" },
+            { "id": "s3", "label": "밤새 눈이 너무 많이 와서 길이 막혔어" },
+            { "id": "s4", "label": "너무 추워서 수도관이 꽁꽁 얼었지" },
+            { "id": "s5", "label": "비가 쏟아져서 논이 물에 잠겼어" }
+          ],
+          "right": [
+            { "id": "drought", "label": "가뭄" },
+            { "id": "heatwave", "label": "폭염" },
+            { "id": "snow", "label": "폭설" },
+            { "id": "cold", "label": "한파" },
+            { "id": "flood", "label": "홍수" }
+          ],
+          "pairs": { "s1": "drought", "s2": "heatwave", "s3": "snow", "s4": "cold", "s5": "flood" },
+          "hint": "이야기 속 날씨가 덥다, 춥다, 비, 눈 중 무엇인지 먼저 찾아봐.",
+          "explain": "비가 안 오면 가뭄, 너무 더우면 폭염, 눈이 많으면 폭설, 너무 추우면 한파, 비가 쏟아지면 홍수야."
+        }
+      ]
+    },
+    {
+      "id": "farm_action",
+      "versions": [
+        {
+          "id": "A",
+          "type": "sort",
+          "prompt": "행동 카드를 두 바구니에 나눠 담아 주세요.",
+          "buckets": [
+            { "id": "worse", "label": "기후변화를 심하게 해요" },
+            { "id": "respond", "label": "기후변화에 대응해요" }
+          ],
+          "cards": [
+            { "id": "cut", "label": "나무를 함부로 베기", "bucket": "worse" },
+            { "id": "disposable", "label": "일회용품 자주 쓰기", "bucket": "worse" },
+            { "id": "buy", "label": "필요 없는 물건 사기", "bucket": "worse" },
+            { "id": "waste", "label": "물과 에너지 낭비", "bucket": "worse" },
+            { "id": "plant", "label": "나무 심기", "bucket": "respond" },
+            { "id": "bus", "label": "대중교통 이용", "bucket": "respond" },
+            { "id": "less_trash", "label": "쓰레기 줄이기", "bucket": "respond" },
+            { "id": "less_pack", "label": "포장이 적은 물건 고르기", "bucket": "respond" }
+          ],
+          "hint": "숲을 훼손하고 물과 에너지를 낭비하는 행동은 기후변화를 심하게 해.",
+          "explain": "나무를 함부로 베기, 일회용품 자주 쓰기, 필요 없는 물건 사기, 물과 에너지 낭비는 기후변화를 심하게 해. 나무 심기, 대중교통 이용, 쓰레기 줄이기, 포장이 적은 물건 고르기는 대응하는 행동이야."
+        },
+        {
+          "id": "B",
+          "type": "find",
+          "prompt": "집 안에서 에너지와 물을 낭비하는 곳 3개를 찾아 눌러 주세요.",
+          "view": [200, 110],
+          "spots": [
+            { "id": "light", "x": 10, "y": 12, "w": 52, "h": 22, "label": "켜 둔 전등", "correct": true },
+            { "id": "tap", "x": 140, "y": 62, "w": 52, "h": 22, "label": "틀어 둔 수돗물", "correct": true },
+            { "id": "tv", "x": 74, "y": 78, "w": 56, "h": 22, "label": "빈 방의 TV", "correct": true },
+            { "id": "dark", "x": 140, "y": 12, "w": 52, "h": 22, "label": "불 끈 방" },
+            { "id": "plant", "x": 10, "y": 74, "w": 40, "h": 22, "label": "화분" },
+            { "id": "closed_tap", "x": 74, "y": 40, "w": 60, "h": 22, "label": "잠근 수도꼭지" },
+            { "id": "book", "x": 10, "y": 44, "w": 40, "h": 22, "label": "책장" }
+          ],
+          "hint": "아무도 안 쓰는데 켜져 있거나 흐르고 있는 것을 찾아봐.",
+          "explain": "켜 둔 전등, 틀어 둔 수돗물, 빈 방의 TV는 에너지와 물을 낭비해."
+        }
+      ]
+    },
+    {
+      "id": "farm_impact",
+      "versions": [
+        {
+          "id": "A",
+          "type": "select",
+          "prompt": "기후변화 때문에 생긴 변화 카드만 골라 담아 주세요.",
+          "boxLabel": "기후변화 때문에 생긴 변화",
+          "cards": [
+            { "id": "sea", "label": "해수면 상승", "correct": true },
+            { "id": "blossom", "label": "벚꽃 피는 날이 빨라짐", "correct": true },
+            { "id": "bear", "label": "빙하가 녹아 북극곰이 쉴 곳을 잃음", "correct": true },
+            { "id": "moon", "label": "달 모양이 바뀜", "correct": false },
+            { "id": "polaris", "label": "북극성이 늘 북쪽 하늘에 있음", "correct": false }
+          ],
+          "hint": "다른 단원에서 배운 내용이 섞여 있어. 날씨·기온과 관계있는 것을 골라 봐.",
+          "explain": "해수면 상승, 벚꽃 피는 날이 빨라짐, 빙하가 녹아 북극곰이 쉴 곳을 잃은 것은 기후변화 때문이야. 달 모양과 북극성은 밤하늘 관찰 단원 내용이야."
+        },
+        {
+          "id": "B",
+          "type": "choose",
+          "prompt": "해수면 상승 모형에서 얼음이 녹아 바닷물이 높아졌어요. 바닷가 마을은 어떻게 될까요?",
+          "options": [
+            { "id": "sink", "label": "물에 잠길 수 있다", "correct": true },
+            { "id": "nothing", "label": "아무 일도 없다" },
+            { "id": "higher", "label": "마을 땅이 더 높아진다" }
+          ],
+          "hint": "바닷물이 높아지면 바닷가의 낮은 땅은?",
+          "explain": "해수면이 높아지면 바닷가 마을과 땅이 물에 잠길 수 있어."
+        }
+      ]
+    }
+  ]
+}
