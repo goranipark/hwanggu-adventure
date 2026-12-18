@@ -9,6 +9,8 @@ export const SCENE_H = 136;
 export const GROUND_Y = 91; // 장면 아래 1/3이 걷는 바닥
 
 // 클릭 반응 움직임의 길이(초)
+// 라니가 황구 중심에서 떨어져 서는 거리. 황구(45) 반폭 + 라니(24) 반폭보다 커야 둘이 겹치지 않는다.
+export const RANI_GAP = 40;
 export const FX_TIME = { shake: 0.36, hop: 0.4, sparkle: 0.4 };
 
 // 장면 id(sky_1)를 파일 이름 번호(sky_01)로 바꾼다.
@@ -243,7 +245,8 @@ function drawFx(ctx, scene, h, view) {
   const img = getImage(fxPath(scene, h));
   // 배경에서 오린 조각은 원래 그림이 뒤에 남아 있어서, 튀어 오르기를 3px로 줄여 겹쳐 보이지 않게 한다.
   if (img) dy = Math.round((dy * 3) / 8);
-  if (img) ctx.drawImage(img, x + dx, y + dy);
+  // 누르는 곳을 오린 그림보다 넉넉하게 잡은 곳도 있어서, 그림은 그 가운데(원래 자리)에 놓는다.
+  if (img) ctx.drawImage(img, x + Math.floor((w - img.width) / 2) + dx, y + Math.floor((hh - img.height) / 2) + dy);
   else if (!hasBackground(scene)) {
     // 배경 그림이 있으면 조각 없이 반짝임만 보인다(누르는 자리는 그대로).
     const [, , light] = REGION[scene.region] || REGION.map;
@@ -326,7 +329,7 @@ function drawPlayer(ctx, p, time, talking) {
   const y = Math.round(p.y);
   const flip = p.facing < 0;
   // 라니는 황구 뒤를 따라온다.
-  const rx = x - p.facing * 26;
+  const rx = x - p.facing * RANI_GAP;
   drawCharacter(ctx, 'ch_rani', [rx - 10, y - 32, 20, 32], {
     color: CHARACTER.rani, eye: UI.outline, time, seed: 'rani', talking: talking === 'rani', flip
   });

@@ -33,7 +33,7 @@
         { "type": "exit", "id": "to_sky_2", "rect": [304, 64, 16, 48], "to": "sky_2", "label": "별빛 풀밭" }
       ],
       "itemSlots": [[64, 108, 16, 16], [168, 96, 16, 16], [272, 30, 16, 16]],
-      "spawn": { "from_map": [60, 124], "from_sky_2": [264, 124] }
+      "spawn": { "from_map": [70, 124], "from_sky_2": [250, 124] }
     },
     {
       "id": "sky_2",
@@ -49,7 +49,7 @@
         { "type": "exit", "id": "to_sky_3", "rect": [304, 64, 16, 48], "to": "sky_3", "label": "산길 갈림길" }
       ],
       "itemSlots": [[90, 112, 16, 16], [220, 60, 16, 16], [150, 116, 16, 16]],
-      "spawn": { "from_sky_1": [60, 124], "from_sky_3": [264, 124] }
+      "spawn": { "from_sky_1": [70, 124], "from_sky_3": [250, 124] }
     },
     {
       "id": "sky_3",
@@ -66,7 +66,7 @@
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
       "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
-      "spawn": { "from_sky_2": [60, 124], "from_map": [264, 124] }
+      "spawn": { "from_sky_2": [70, 124], "from_map": [250, 124] }
     },
     {
       "id": "stream_1",
@@ -82,7 +82,7 @@
         { "type": "exit", "id": "to_stream_2", "rect": [304, 64, 16, 48], "to": "stream_2", "label": "징검다리" }
       ],
       "itemSlots": [[64, 108, 16, 16], [168, 96, 16, 16], [272, 30, 16, 16]],
-      "spawn": { "from_map": [60, 124], "from_stream_2": [264, 124] }
+      "spawn": { "from_map": [70, 124], "from_stream_2": [250, 124] }
     },
     {
       "id": "stream_2",
@@ -92,13 +92,13 @@
       "hotspots": [
         { "type": "npc", "id": "otter", "rect": [180, 84, 28, 36], "sprite": "ch_otter", "dialogue": "d_otter" },
         { "type": "fx", "id": "reed", "rect": [72, 44, 42, 36], "action": "shake", "label": "갈대" },
-        { "type": "fx", "id": "ripple", "rect": [124, 82, 24, 12], "action": "sparkle", "label": "물결" },
-        { "type": "fx", "id": "stone", "rect": [148, 76, 28, 12], "action": "hop", "label": "징검돌" },
+        { "type": "fx", "id": "ripple", "rect": [124, 80, 24, 16], "action": "sparkle", "label": "물결" },
+        { "type": "fx", "id": "stone", "rect": [148, 74, 28, 16], "action": "hop", "label": "징검돌" },
         { "type": "exit", "id": "to_stream_1", "rect": [0, 64, 16, 48], "to": "stream_1", "label": "개울 입구" },
         { "type": "exit", "id": "to_stream_3", "rect": [304, 64, 16, 48], "to": "stream_3", "label": "버들 웅덩이" }
       ],
       "itemSlots": [[90, 112, 16, 16], [220, 60, 16, 16], [150, 116, 16, 16]],
-      "spawn": { "from_stream_1": [60, 124], "from_stream_3": [264, 124] }
+      "spawn": { "from_stream_1": [70, 124], "from_stream_3": [250, 124] }
     },
     {
       "id": "stream_3",
@@ -106,16 +106,16 @@
       "bg": "bg_stream_03.png",
       "bgm": "bgm_stream.mp3",
       "hotspots": [
-        { "type": "npc", "id": "minnow", "rect": [200, 100, 20, 14], "sprite": "ch_minnow", "dialogue": "d_minnow" },
+        { "type": "npc", "id": "minnow", "rect": [200, 98, 20, 16], "sprite": "ch_minnow", "dialogue": "d_minnow" },
         { "type": "npc", "id": "mud", "rect": [112, 30, 32, 28], "sprite": "ch_mud", "duel": "stream" },
         { "type": "fx", "id": "fern", "rect": [282, 108, 30, 28], "action": "shake", "label": "고사리" },
-        { "type": "fx", "id": "bubble", "rect": [172, 76, 20, 12], "action": "sparkle", "label": "물방울" },
-        { "type": "fx", "id": "lilypad", "rect": [78, 90, 20, 10], "action": "hop", "label": "연잎" },
+        { "type": "fx", "id": "bubble", "rect": [172, 74, 20, 16], "action": "sparkle", "label": "물방울" },
+        { "type": "fx", "id": "lilypad", "rect": [78, 87, 20, 16], "action": "hop", "label": "연잎" },
         { "type": "exit", "id": "to_stream_2", "rect": [0, 64, 16, 48], "to": "stream_2", "label": "징검다리" },
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
       "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
-      "spawn": { "from_stream_2": [60, 124], "from_map": [264, 124] }
+      "spawn": { "from_stream_2": [70, 124], "from_map": [250, 124] }
     },
     {
       "id": "lab_1",
@@ -126,12 +126,12 @@
         { "type": "npc", "id": "mole", "rect": [216, 80, 28, 40], "sprite": "ch_mole", "dialogue": "d_mole" },
         { "type": "fx", "id": "globe", "rect": [282, 64, 20, 24], "action": "shake", "label": "지구본" },
         { "type": "fx", "id": "planets", "rect": [150, 22, 40, 20], "action": "sparkle", "label": "태양계 그림" },
-        { "type": "fx", "id": "pot", "rect": [118, 62, 16, 14], "action": "hop", "label": "단지" },
+        { "type": "fx", "id": "pot", "rect": [118, 61, 16, 16], "action": "hop", "label": "단지" },
         { "type": "exit", "id": "to_map", "rect": [0, 64, 16, 48], "to": "map", "label": "{village} 지도" },
         { "type": "exit", "id": "to_lab_2", "rect": [304, 64, 16, 48], "to": "lab_2", "label": "풍선 가게" }
       ],
       "itemSlots": [[64, 108, 16, 16], [168, 96, 16, 16], [272, 30, 16, 16]],
-      "spawn": { "from_map": [60, 124], "from_lab_2": [264, 124] }
+      "spawn": { "from_map": [70, 124], "from_lab_2": [250, 124] }
     },
     {
       "id": "lab_2",
@@ -142,12 +142,12 @@
         { "type": "npc", "id": "parrot", "rect": [180, 70, 24, 32], "sprite": "ch_parrot", "dialogue": "d_parrot" },
         { "type": "fx", "id": "balloons", "rect": [82, 12, 44, 40], "action": "shake", "label": "풍선 다발" },
         { "type": "fx", "id": "window", "rect": [246, 28, 20, 28], "action": "sparkle", "label": "창문" },
-        { "type": "fx", "id": "box", "rect": [116, 60, 20, 12], "action": "hop", "label": "상자" },
+        { "type": "fx", "id": "box", "rect": [116, 58, 20, 16], "action": "hop", "label": "상자" },
         { "type": "exit", "id": "to_lab_1", "rect": [0, 64, 16, 48], "to": "lab_1", "label": "과학관 로비" },
         { "type": "exit", "id": "to_lab_3", "rect": [304, 64, 16, 48], "to": "lab_3", "label": "탁구 동아리방" }
       ],
       "itemSlots": [[90, 112, 16, 16], [220, 60, 16, 16], [150, 116, 16, 16]],
-      "spawn": { "from_lab_1": [60, 124], "from_lab_3": [264, 124] }
+      "spawn": { "from_lab_1": [70, 124], "from_lab_3": [250, 124] }
     },
     {
       "id": "lab_3",
@@ -164,7 +164,7 @@
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
       "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
-      "spawn": { "from_lab_2": [60, 124], "from_map": [264, 124] }
+      "spawn": { "from_lab_2": [70, 124], "from_map": [250, 124] }
     },
     {
       "id": "farm_1",
@@ -180,7 +180,7 @@
         { "type": "exit", "id": "to_farm_2", "rect": [304, 64, 16, 48], "to": "farm_2", "label": "풍차 아래" }
       ],
       "itemSlots": [[64, 108, 16, 16], [168, 96, 16, 16], [272, 30, 16, 16]],
-      "spawn": { "from_map": [60, 124], "from_farm_2": [264, 124] }
+      "spawn": { "from_map": [70, 124], "from_farm_2": [250, 124] }
     },
     {
       "id": "farm_2",
@@ -196,7 +196,7 @@
         { "type": "exit", "id": "to_farm_3", "rect": [304, 64, 16, 48], "to": "farm_3", "label": "꽃밭" }
       ],
       "itemSlots": [[90, 112, 16, 16], [220, 60, 16, 16], [150, 116, 16, 16]],
-      "spawn": { "from_farm_1": [60, 124], "from_farm_3": [264, 124] }
+      "spawn": { "from_farm_1": [70, 124], "from_farm_3": [250, 124] }
     },
     {
       "id": "farm_3",
@@ -208,12 +208,12 @@
         { "type": "npc", "id": "heat", "rect": [112, 30, 32, 28], "sprite": "ch_heat", "duel": "farm" },
         { "type": "fx", "id": "flowers", "rect": [122, 70, 34, 18], "action": "shake", "label": "꽃무리" },
         { "type": "fx", "id": "windmill", "rect": [236, 26, 24, 26], "action": "sparkle", "label": "풍차" },
-        { "type": "fx", "id": "grass", "rect": [84, 90, 18, 14], "action": "hop", "label": "풀" },
+        { "type": "fx", "id": "grass", "rect": [84, 89, 18, 16], "action": "hop", "label": "풀" },
         { "type": "exit", "id": "to_farm_2", "rect": [0, 64, 16, 48], "to": "farm_2", "label": "풍차 아래" },
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
       "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
-      "spawn": { "from_farm_2": [60, 124], "from_map": [264, 124] }
+      "spawn": { "from_farm_2": [70, 124], "from_map": [250, 124] }
     },
     {
       "id": "pond_1",
@@ -224,10 +224,10 @@
         { "type": "npc", "id": "carp", "rect": [200, 84, 40, 32], "sprite": "ch_carp", "dialogue": "d_carp" },
         { "type": "npc", "id": "smog", "rect": [236, 20, 48, 72], "sprite": "ch_smog", "villain": true, "cameo": "smog" },
         { "type": "fx", "id": "reeds", "rect": [66, 30, 30, 48], "action": "shake", "label": "갈대" },
-        { "type": "fx", "id": "bubble", "rect": [128, 46, 20, 12], "action": "sparkle", "label": "물거품" },
+        { "type": "fx", "id": "bubble", "rect": [128, 44, 20, 16], "action": "sparkle", "label": "물거품" },
         { "type": "exit", "id": "to_map", "rect": [0, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
-      "spawn": { "from_map": [60, 124] }
+      "spawn": { "from_map": [70, 124] }
     },
     {
       "id": "pond_2",
@@ -240,7 +240,7 @@
         { "type": "fx", "id": "fish", "rect": [140, 50, 16, 16], "action": "sparkle", "label": "물고기" },
         { "type": "exit", "id": "to_map", "rect": [0, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
-      "spawn": { "from_map": [60, 124] }
+      "spawn": { "from_map": [70, 124] }
     },
     {
       "id": "duel",

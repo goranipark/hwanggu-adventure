@@ -2,7 +2,7 @@
 // 마우스를 올리면 커서가 바뀌고 이름이 뜬다. 그림이 없는 주민은 이름표를 보여준다.
 import { el, place } from './screen.js';
 import { getImage } from './assets.js';
-import { npcPath } from './scene.js';
+import { npcPath, RANI_GAP } from './scene.js';
 
 export class Hotspots {
   constructor(overlay, data, game) {
@@ -75,7 +75,7 @@ export class Hotspots {
     for (const { key, label } of this.playerLabels) {
       const hasImg = getImage(`assets/ch/ch_${key}_idle.png`);
       label.hidden = Boolean(hasImg);
-      const x = key === 'hwanggu' ? player.x : player.x - player.facing * 26;
+      const x = key === 'hwanggu' ? player.x : player.x - player.facing * RANI_GAP;
       const top = key === 'hwanggu' ? player.y - 41 : player.y - 33;
       place(label, [Math.round(x), top]);
     }

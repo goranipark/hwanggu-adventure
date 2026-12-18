@@ -166,7 +166,7 @@ export class Dialogue {
 
   // 글자를 채우고 말하는 캐릭터 머리 위에 말풍선 자리를 잡는다.
   // - 가장자리에 닿으면 안쪽으로 밀고, 꼬리는 캐릭터 쪽을 계속 가리킨다.
-  // - 오른쪽 위 구석 버튼(x 270 이후, y 18 위)이나 결투 점수판과 겹치지 않게 그 아래로 내린다.
+  // - 오른쪽 위 구석 버튼(x 266 이후, y 18 위)이나 결투 점수판과 겹치지 않게 그 아래로 내린다.
   render() {
     // 다 나왔을 때의 크기로 자리를 잡아 글자가 나오는 동안 말풍선이 흔들리지 않게 한다.
     let { width, height, tagH } = this.measure();
@@ -174,9 +174,9 @@ export class Dialogue {
     const [ax, ay] = this.game.anchorOf(this.speaker);
     const tailH = 4 * s;
     let left = Math.max(2 * s, Math.min(318 * s - width, ax * s - width / 2));
-    const cornerHit = left + width > 268 * s;
-    // 결투 중에는 점수판(y 18~32) 아래로 내린다.
-    const topLimit = this.game.duel ? 33 : cornerHit ? 19 : 2;
+    // 결투 중에는 점수판(y 18~32) 아래로, 그 밖에는 구석 버튼에 닿으면 그 아래(y 19)로 내린다.
+    const topLimitAt = (l, w) => (this.game.duel ? 33 : l + w > 265 * s ? 19 : 2);
+    const topLimit = topLimitAt(left, width);
     const minTop = topLimit * s + tagH;
     let top = Math.max(minTop, ay * s - height - tailH - s);
     // 머리 위에 자리가 모자라 캐릭터를 가리게 되면 비켜 놓는다.
@@ -199,7 +199,8 @@ export class Dialogue {
       const room = goRight ? roomRight : roomLeft;
       if (width > room * s) ({ width } = this.measure(room));
       left = goRight ? rightX * s : leftX * s - width;
-      top = minTop;
+      // 옆으로 옮긴 자리에서 구석 버튼에 닿는지 다시 본다.
+      top = topLimitAt(left, width) * s + tagH;
     }
     this.textEl.textContent = this.chars.slice(0, this.shown).join('');
     this.bubble.style.left = `${Math.round(left)}px`;

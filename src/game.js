@@ -1,5 +1,5 @@
 // 게임 전체 흐름: 시작 화면 → 장면 이동(황구 걷기 → 장면 밀어 넣기), 대화, 물건, 저장
-import { drawScene, FX_TIME, SCENE_W, SCENE_H, allImagePaths } from './engine/scene.js';
+import { drawScene, FX_TIME, RANI_GAP, SCENE_W, SCENE_H, allImagePaths } from './engine/scene.js';
 import { preloadImages, getImage } from './engine/assets.js';
 import { Hotspots } from './engine/hotspots.js';
 import { UI } from './engine/palette.js';
@@ -520,7 +520,7 @@ export class Game {
     const [ow, oh] = size(o.sprite, o.rect[2], o.rect[3]);
     return [
       [x - hw / 2, y - hh, hw, hh],
-      [x - 26 - rw / 2, y - rh, rw, rh],
+      [x - RANI_GAP - rw / 2, y - rh, rw, rh],
       [o.rect[0] + (o.rect[2] - ow) / 2, o.rect[1] + o.rect[3] - oh, ow, oh]
     ];
   }
@@ -540,13 +540,13 @@ export class Game {
       if (speaker === o.id && this.duel.kind === 'boss') return [128, 56];
       if (speaker === o.id) return [o.rect[0] + o.rect[2] / 2, o.rect[1]];
       if (speaker === 'hwanggu') return [DUEL_PLAYER.x, DUEL_PLAYER.y - 42];
-      if (speaker === 'rani') return [DUEL_PLAYER.x - 26, DUEL_PLAYER.y - 34];
+      if (speaker === 'rani') return [DUEL_PLAYER.x - RANI_GAP, DUEL_PLAYER.y - 34];
     }
     const npc = (this.scene.hotspots || []).find((h) => h.type === 'npc' && h.id === speaker);
     if (npc) return [npc.rect[0] + npc.rect[2] / 2, npc.rect[1]];
     if (!this.scene.noPlayer) {
       if (speaker === 'hwanggu') return [this.player.x, this.player.y - 42];
-      if (speaker === 'rani') return [this.player.x - this.player.facing * 26, this.player.y - 34];
+      if (speaker === 'rani') return [this.player.x - this.player.facing * RANI_GAP, this.player.y - 34];
     }
     return [160, 40];
   }

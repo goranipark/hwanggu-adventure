@@ -6,7 +6,7 @@ export class Notebook {
   constructor(overlay, game) {
     this.game = game;
     this.root = el('div', 'puzzle notebook-panel');
-    place(this.root, [4, 4, 312, 128]);
+    place(this.root, [4, 20, 312, 112]);
     this.root.hidden = true;
     overlay.insertBefore(this.root, game.dialogue.catcher);
     window.addEventListener('keydown', (e) => {

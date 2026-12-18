@@ -45,12 +45,12 @@ export class Hud {
     });
 
     // 화면 오른쪽 위 구석: 소리, 읽어주기, 전체화면
-    // 장면을 덜 가리도록 작은 그림 버튼으로 두고, 이름은 마우스를 올리면 뜬다.
-    this.soundBtn = this.button(this.corner, '', [272, 2, 14, 14], 'corner-btn');
+    // 장면을 덜 가리도록 작은 그림 버튼(누르기 쉬운 최소 크기 16×16)으로 두고, 이름은 마우스를 올리면 뜬다.
+    this.soundBtn = this.button(this.corner, '', [266, 2, 16, 16], 'corner-btn');
     this.soundBtn.addEventListener('click', () => game.toggleSound());
-    this.readBtn = this.button(this.corner, '', [288, 2, 14, 14], 'corner-btn');
+    this.readBtn = this.button(this.corner, '', [284, 2, 16, 16], 'corner-btn');
     this.readBtn.addEventListener('click', () => game.toggleReadAloud());
-    this.fullscreenBtn = this.button(this.corner, '', [304, 2, 14, 14], 'corner-btn');
+    this.fullscreenBtn = this.button(this.corner, '', [302, 2, 16, 16], 'corner-btn');
     this.fullscreenBtn.addEventListener('click', () => game.screen.toggleFullscreen());
     const syncFullscreen = () => {
       const on = game.screen.isFullscreen;
