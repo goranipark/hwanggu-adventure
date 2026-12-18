@@ -89,11 +89,15 @@ const STATE_TEXT = {
   talk: 'exactly the same pose as the default, but with the mouth open as if talking',
   hit: 'staggering backwards, dizzy, squinting, as if just hit by a clever argument',
   walk_1: 'walking to the right, left front leg forward',
-  walk_2: 'walking to the right, right front leg forward'
+  walk_2: 'walking to the right, right front leg forward',
+  walk_3: 'walking to the right, mid-stride passing pose: legs gathered under the body, body slightly raised',
+  walk_4: 'walking to the right, mid-stride passing pose: legs gathered under the body, body slightly raised, tail up'
 };
+// 황구 전용: 결투에서 틀렸을 때
+const HWANGGU_HIT = 'drooping in disappointment: ears down, head lowered, tail tucked, sad eyes, but still standing on all four legs';
 
 function statesOf(id) {
-  if (id === 'hwanggu') return ['idle', 'blink', 'talk', 'walk_1', 'walk_2'];
+  if (id === 'hwanggu') return ['idle', 'blink', 'talk', 'hit', 'walk_1', 'walk_2', 'walk_3', 'walk_4'];
   if (VILLAINS.includes(id)) return ['idle', 'blink', 'talk', 'hit'];
   return ['idle', 'blink', 'talk'];
 }
@@ -130,7 +134,7 @@ export function statePrompt(id, state) {
   return [
     'The attached image is the character reference sheet. Draw the SAME character with the same colors, proportions and pixel art style.',
     `Character: ${CHARACTER_DESC[id]}.`,
-    `Single full-body sprite, side view facing right, ${STATE_TEXT[state]}.`,
+    `Single full-body sprite, side view facing right, ${id === 'hwanggu' && state === 'hit' ? HWANGGU_HIT : STATE_TEXT[state]}.`,
     `1-pixel dark outline ${OUTLINE}. Background: perfectly flat solid magenta #FF00FF filling the whole image, no shadow. Do not use magenta in the character. No text.`
   ].join('\n');
 }

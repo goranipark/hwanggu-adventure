@@ -172,8 +172,8 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
-// 저장할 수 있는 곳: public/assets/{bg,ch,item}/ 아래, 파일 이름 규칙대로
-const SAVE_RE = /^(bg\/bg_[a-z]+_\d{2}|ch\/ch_[a-z]+_(idle|blink|talk|hit|walk_[1-4])|item\/item_[a-z_]+|ui\/ui_[a-z]+)\.png$/;
+// 저장할 수 있는 곳: public/assets/{bg,ch,item,ui,fx}/ 아래, 파일 이름 규칙대로
+const SAVE_RE = /^(bg\/bg_[a-z]+_\d{2}|ch\/ch_[a-z]+_(idle|blink|talk|hit|walk_[1-4])|item\/item_[a-z_]+|ui\/ui_[a-z]+|fx\/fx_[a-z]+_\d{2}_[a-z]+)\.png$/;
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');

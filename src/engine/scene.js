@@ -239,8 +239,10 @@ function fxOffset(anim, time) {
 
 function drawFx(ctx, scene, h, view) {
   const [x, y, w, hh] = h.rect;
-  const [dx, dy, sparkle] = fxOffset(view.fx.get(h.id), view.time);
+  let [dx, dy, sparkle] = fxOffset(view.fx.get(h.id), view.time);
   const img = getImage(fxPath(scene, h));
+  // 배경에서 오린 조각은 원래 그림이 뒤에 남아 있어서, 튀어 오르기를 3px로 줄여 겹쳐 보이지 않게 한다.
+  if (img) dy = Math.round((dy * 3) / 8);
   if (img) ctx.drawImage(img, x + dx, y + dy);
   else if (!hasBackground(scene)) {
     // 배경 그림이 있으면 조각 없이 반짝임만 보인다(누르는 자리는 그대로).
@@ -330,9 +332,10 @@ function drawPlayer(ctx, p, time, talking) {
   });
 
   if (p.walking) {
-    // 걷기 4장(초당 8장). 3·4번이 없으면 2장으로 돌리고, 그것도 없으면 기본 그림을 통통 튀게.
-    const frames = getImage('assets/ch/ch_hwanggu_walk_3.png') ? 4 : 2;
-    const frame = 1 + (Math.floor(time * 8) % frames);
+    // 걷기 4장(초당 8장): 1 왼발 → 3 모음 → 2 오른발 → 4 모음.
+    // 3·4번이 없으면 1·2번만 돌리고, 그것도 없으면 기본 그림을 통통 튀게.
+    const order = getImage('assets/ch/ch_hwanggu_walk_3.png') && getImage('assets/ch/ch_hwanggu_walk_4.png') ? [1, 3, 2, 4] : [1, 2];
+    const frame = order[Math.floor(time * 8) % order.length];
     const img = getImage(`assets/ch/ch_hwanggu_walk_${frame}.png`) || getImage('assets/ch/ch_hwanggu_idle.png');
     const bob = Math.floor(time * 8) % 2;
     if (img) {

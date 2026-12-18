@@ -447,6 +447,12 @@ refresh().catch((e) => log(e.message, true));
 
 // 서버로 바로 만든 원본을 이 화면에서 보정·저장할 때 쓴다(API는 부르지 않음).
 window.factory = {
+  // 원하는 키로 다시 보정할 때(API는 부르지 않음)
+  async processSpriteAs(raw, height, file) {
+    if (!data) await refresh();
+    const pal = [...regionPalette('map'), ...CH_PALETTE];
+    await saveCanvas(file, await processSprite(raw, { height, palette: pal }), raw);
+  },
   async processAll(results) {
     if (!data) await refresh();
     const failed = [];
@@ -460,4 +466,37 @@ window.factory = {
     await refresh();
     return failed;
   }
+};
+
+// 클릭 반응 조각: 배경 그림에서 오려 낸다(API는 부르지 않음).
+// 반짝임은 네모 그대로, 흔들기·튀어 오르기는 타원으로 오려 모서리가 보이지 않게 한다.
+async function cutFx(item) {
+  const bg = await loadImage(`/assets/bg/${item.bg}?${Date.now()}`);
+  const [x0, y0, w, h2] = item.rect;
+  const c = canvas(w, h2);
+  const x = c.getContext('2d');
+  x.drawImage(bg, x0, y0, w, h2, 0, 0, w, h2);
+  if (item.action === 'sparkle') return { c, kept: 1 };
+  const im = x.getImageData(0, 0, w, h2);
+  const d = im.data;
+  let kept = 0;
+  for (let py = 0; py < h2; py++)
+    for (let px = 0; px < w; px++) {
+      const nx = (px + 0.5 - w / 2) / (w / 2);
+      const ny = (py + 0.5 - h2 / 2) / (h2 / 2);
+      if (nx * nx + ny * ny > 1) d[(py * w + px) * 4 + 3] = 0;
+      else kept += 1;
+    }
+  x.putImageData(im, 0, 0);
+  return { c, kept: kept / (w * h2) };
+}
+
+window.factory.cutFx = async function (list) {
+  const report = [];
+  for (const item of list) {
+    const { c, kept } = await cutFx(item);
+    await saveCanvas(item.file, c, null);
+    report.push({ file: item.file, action: item.action, kept: Math.round(kept * 100) });
+  }
+  return report;
 };
