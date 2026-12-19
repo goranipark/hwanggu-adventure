@@ -1,6 +1,7 @@
 {
-  "title": "황구의 {village} 대모험",
+  "title": "탱구의 모험",
   "names": {
+    "hero": "탱구",
     "village": "황지 마을",
     "pond": "황지연못",
     "sky": "뒷산 별빛 천문대",
@@ -13,7 +14,7 @@
     "farmOrb": "햇빛 구슬"
   },
   "characters": {
-    "hwanggu": "황구",
+    "hwanggu": "탱구",
     "rani": "라니",
     "carp": "잉어 할머니",
     "smog": "매연대장 스모그",
