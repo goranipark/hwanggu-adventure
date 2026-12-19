@@ -265,7 +265,8 @@ async function saveCanvas(file, c, raw) {
   await api('/api/save', { file, png: c.toDataURL('image/png'), raw });
 }
 
-const CH_PALETTE = ['#1A1420', '#D9A441', '#A8742A', '#D23C3C', '#C49A6C', '#8A6440', '#FF8A3D', '#FFFFFF', '#B7FF4A'];
+// 캐릭터 공통 색: 외곽선, 탱구(털·그림자·크림·귀 안쪽·눈코), 라니, 잉어, 흰색, 악당 눈
+const CH_PALETTE = ['#1A1420', '#D9B07A', '#C49A63', '#F3E2C4', '#E8A9A0', '#1E1712', '#D23C3C', '#C49A6C', '#8A6440', '#FF8A3D', '#FFFFFF', '#B7FF4A'];
 
 async function processAndSave(job, raw) {
   const { plan } = data;

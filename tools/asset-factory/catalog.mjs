@@ -43,7 +43,9 @@ const SCENE_DESC = {
 
 // 캐릭터 설명 (디자인 가이드의 캐릭터 표)
 const CHARACTER_DESC = {
-  hwanggu: 'a friendly yellow-brown mixed-breed puppy (fur #D9A441 and #A8742A), one ear folded, red collar #D23C3C with a small silver name tag, curled tail, curious face',
+  // 주인공 탱구(안쪽 id는 예전 이름 hwanggu). 생김새는 docs/06_탱구로_바꾸기.md
+  hwanggu:
+    'a small slender tan dog (fur #D9B07A and #C49A63) with very large upright pointed triangle ears with pink insides (#E8A9A0), big round shiny black eyes, a small black button nose, a light cream muzzle and chest (#F3E2C4) with a scruffy little cream beard under the chin, thin long legs, tail curled slightly upward, slightly wiry fluffy fur, no collar, calm and confident face',
   rani: 'a baby water deer (fur #C49A6C and #8A6440) with big eyes and two tiny fangs, wearing a small school backpack',
   carp: 'a kind old orange-and-white koi fish grandmother (#FF8A3D and #FFFFFF) with round glasses, only her head and upper body above the water',
   smog: 'a big grey smoke blob villain with a chimney-shaped hat, bright lime-green glowing eyes (#B7FF4A), short stubby arms, wavy edges',
@@ -93,8 +95,20 @@ const STATE_TEXT = {
   walk_3: 'walking to the right, mid-stride passing pose: legs gathered under the body, body slightly raised',
   walk_4: 'walking to the right, mid-stride passing pose: legs gathered under the body, body slightly raised, tail up'
 };
-// 황구 전용: 결투에서 틀렸을 때
-const HWANGGU_HIT = 'drooping in disappointment: ears down, head lowered, tail tucked, sad eyes, but still standing on all four legs';
+// 탱구 전용: 결투에서 틀렸을 때(기준 그림의 「당황」 표정)
+const HWANGGU_HIT =
+  'flustered after losing an argument: both big ears flattened out sideways, small worried eyes, brows slanted up in the middle, wavy mouth, a single sweat drop near the head, still standing on all four legs';
+
+// 생김새 참고 그림: 캐릭터 시트를 만들 때 그림체 참고 그림과 함께 붙인다.
+// docs/는 비공개 저장소라 이 저장소에 복사하지 않고 그 자리에서 읽는다. 파일이 없는 PC에서는 붙이지 않는다.
+const LOOK_REF = { hwanggu: path.join('docs', 'tanggu', 'tanggu_ref.png') };
+
+export function lookRefOf(id) {
+  const rel = LOOK_REF[id];
+  if (!rel) return null;
+  const file = path.join(ROOT, rel);
+  return fs.existsSync(file) ? file : null;
+}
 
 function statesOf(id) {
   if (id === 'hwanggu') return ['idle', 'blink', 'talk', 'hit', 'walk_1', 'walk_2', 'walk_3', 'walk_4'];
@@ -119,9 +133,18 @@ export function bgPrompt(sceneId, palette, withStyleRef) {
     .join('\n');
 }
 
-export function sheetPrompt(id, withStyleRef) {
+// 참고 그림은 그림체(style) → 생김새(look) 순서로 붙인다.
+export function sheetPrompt(id, withStyleRef, withLookRef = false) {
+  const refText =
+    withStyleRef && withLookRef
+      ? 'The first attached image is the style reference. Use exactly the same pixel art style. The second attached image shows the character: use it only for the character\'s shape, proportions and colors, and keep the pixel art style of the style reference.'
+      : withStyleRef
+        ? 'The attached image is the style reference. Use exactly the same pixel art style.'
+        : withLookRef
+          ? 'The attached image shows the character: use it only for the character\'s shape, proportions and colors, and redraw it as 16-bit pixel art.'
+          : '';
   return [
-    withStyleRef ? 'The attached image is the style reference. Use exactly the same pixel art style.' : '',
+    refText,
     `16-bit pixel art character reference sheet, early 1990s adventure game style. Character: ${CHARACTER_DESC[id]}.`,
     'Show front, side and back views, plus three expressions: happy, surprised, thinking.',
     `1-pixel dark outline ${OUTLINE}, flat solid magenta #FF00FF background, no text, no labels.`

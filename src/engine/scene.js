@@ -346,7 +346,7 @@ function drawPlayer(ctx, p, time, talking) {
       return;
     }
     box(ctx, x - 14, y - 40 - bob, 28, 40, CHARACTER.hwanggu);
-    ctx.fillStyle = CHARACTER.collar;
+    ctx.fillStyle = CHARACTER.hwangguChest;
     ctx.fillRect(x - 13, y - 26 - bob, 26, 2);
     return;
   }
@@ -354,9 +354,9 @@ function drawPlayer(ctx, p, time, talking) {
     color: CHARACTER.hwanggu, eye: UI.outline, time, seed: 'hwanggu', talking: talking === 'hwanggu', flip,
     hit: p.droop
   });
-  // 색 상자일 때만 빨간 목줄을 그린다.
+  // 색 상자일 때만 크림색 가슴 띠를 그린다.
   if (!getImage('assets/ch/ch_hwanggu_idle.png')) {
-    ctx.fillStyle = CHARACTER.collar;
+    ctx.fillStyle = CHARACTER.hwangguChest;
     ctx.fillRect(x - 13, y - 26 + breathOf(time, 'hwanggu'), 26, 2);
   }
 }

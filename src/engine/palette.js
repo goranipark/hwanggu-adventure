@@ -38,9 +38,9 @@ export const SPEECH_COLOR = {
 
 // 캐릭터 색 상자에 쓰는 색
 export const CHARACTER = {
-  hwanggu: '#D9A441',
-  hwangguDark: '#A8742A',
-  collar: '#D23C3C',
+  hwanggu: '#D9B07A', // 탱구 털
+  hwangguDark: '#C49A63',
+  hwangguChest: '#F3E2C4', // 탱구 주둥이·가슴(목줄은 없다)
   rani: '#C49A6C',
   carp: '#FF8A3D',
   villain: '#C9C3D6', // 연기·오염 덩어리 (결투 무대 바탕과 구분되는 밝은 회색)

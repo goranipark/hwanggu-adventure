@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ROOT, buildPlan, bgPrompt, sheetPrompt, statePrompt, itemPrompt, uiPrompt, UI_PALETTE } from './catalog.mjs';
+import { ROOT, buildPlan, bgPrompt, sheetPrompt, statePrompt, itemPrompt, uiPrompt, UI_PALETTE, lookRefOf } from './catalog.mjs';
 
 const HERE = import.meta.dirname;
 // 시험할 때는 ASSET_OUT·ASSET_TARGET으로 다른 폴더에 쓰게 할 수 있다.
@@ -74,7 +74,10 @@ function jobSpec(job, state, plan) {
     return { prompt: bgPrompt(id, bg.palette, refs.length > 0), refs, aspect: '21:9', name: `bg_${id}` };
   }
   if (job.type === 'sheet') {
-    return { prompt: sheetPrompt(job.id, Boolean(style)), refs: style ? [style] : [], aspect: '16:9', name: `sheet_${job.id}` };
+    // 생김새 참고 그림(탱구 기준 그림)이 있으면 그림체 참고 그림 뒤에 붙인다.
+    const look = lookRefOf(job.id);
+    const refs = [style, look].filter(Boolean);
+    return { prompt: sheetPrompt(job.id, Boolean(style), Boolean(look)), refs, aspect: '16:9', name: `sheet_${job.id}` };
   }
   if (job.type === 'state') {
     const sheet = rawPath(state.picks[`sheet:${job.id}`]);
@@ -142,6 +145,11 @@ async function generate(job, batchId) {
   const spec = jobSpec(job, state, buildPlan());
   batches.set(batchId, left - 1);
   made += 1;
+  // 시험(DRY)일 때는 어떤 프롬프트와 참고 그림이 붙었는지 기록해 흐름을 확인할 수 있게 한다.
+  if (DRY) {
+    const log = { name: spec.name, refs: spec.refs.map((r) => path.relative(ROOT, r)), prompt: spec.prompt };
+    fs.appendFileSync(path.join(OUT, 'dry-log.jsonl'), JSON.stringify(log) + '\n');
+  }
   const out = DRY ? dryImage(spec) : await callGemini(spec);
   const sub = job.type;
   const dir = path.join(RAW, sub);
