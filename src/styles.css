@@ -194,6 +194,8 @@ body {
 }
 
 .bubble-text {
+  /* 마지막 줄에 낱말 하나만 남지 않게 줄을 고르게 나눈다. */
+  text-wrap: pretty;
   /* 위쪽은 걸친 이름표 절반만큼 더 띄운다. */
   padding: calc(var(--s) * 2px + 11px) calc(var(--s) * 4px) calc(var(--s) * 2px);
   color: #1a1420;

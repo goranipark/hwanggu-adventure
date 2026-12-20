@@ -9,6 +9,21 @@ import { SPEECH_COLOR } from '../engine/palette.js';
 import { speech } from './speech.js';
 import { sound } from './sound.js';
 
+// 대사 끝의 짧은 낱말(「못 해!」, 「보자~」)이 혼자 다음 줄로 떨어지지 않게
+// 끝에서부터 글자가 3자 이상 될 때까지 낱말 사이 빈칸을 줄바꿈 없는 빈칸으로 바꾼다.
+function keepTail(text) {
+  const words = text.split(' ');
+  let n = 1;
+  const core = (w) => w.replace(/[^가-힣A-Za-z0-9]/g, '').length;
+  let len = core(words.at(-1));
+  while (len < 3 && n < words.length - 1) {
+    n += 1;
+    len += core(words.at(-n));
+  }
+  if (n === 1) return text;
+  return [words.slice(0, -n).join(' '), words.slice(-n).join('\u00a0')].join(' ');
+}
+
 export class Dialogue {
   constructor(overlay, game) {
     this.game = game;
@@ -76,7 +91,7 @@ export class Dialogue {
   showLine({ speaker, text }) {
     return new Promise((resolve) => {
       this.resolveLine = resolve;
-      this.chars = [...text];
+      this.chars = [...keepTail(text)];
       this.shown = 0;
       this.typing = true;
       this.speaker = speaker;
@@ -216,7 +231,7 @@ export class Dialogue {
   showLastLine() {
     const line = this.lastLine;
     if (!line) return;
-    this.chars = [...line.text];
+    this.chars = [...keepTail(line.text)];
     this.shown = this.chars.length;
     this.typing = false;
     this.setSpeaker(line.speaker);
