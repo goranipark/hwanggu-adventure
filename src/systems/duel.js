@@ -139,9 +139,10 @@ export async function challengeMinion(game, h) {
   if (!won) return;
   game.gainOrb(region);
   const orb = game.data.config.names[`${region}Orb`] ?? region;
-  // 다음에 갈 곳을 라니가 알려준다. 마지막 지역이면 연못으로.
+  // 다음에 갈 곳을 라니가 알려준다: 아직 구슬을 못 찾은 지역 중 하나, 다 모았으면 연못으로.
+  // (지역은 처음부터 모두 열려 있어서 순서는 정해져 있지 않다.)
   const order = game.data.config.regionOrder;
-  const next = order[order.indexOf(region) + 1];
+  const next = order.find((r) => !game.state.orbs.includes(r));
   const place = next ? game.data.config.names[next] : game.data.config.names.pond;
   await dlg.say([
     { speaker: 'hwanggu', text: fillNames(ui.orbGet, { orb }) },

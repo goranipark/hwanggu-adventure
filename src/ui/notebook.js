@@ -28,10 +28,8 @@ export class Notebook {
     const list = el('div', 'puzzle-body notebook-list');
     if (!learned.length) list.append(el('div', 'notebook-empty', ui.notebookEmpty));
 
-    // 지역 순서대로, 열린 지역(앞 지역 구슬이 있거나 첫 지역)만 보여준다.
-    data.config.regionOrder.forEach((region, i) => {
-      const open = i === 0 || state.orbs.includes(data.config.regionOrder[i - 1]);
-      if (!open) return;
+    // 지역은 처음부터 모두 열려 있으니 네 지역을 모두 보여준다.
+    data.config.regionOrder.forEach((region) => {
       list.append(el('div', 'notebook-region', data.config.names[region]));
       for (const rb of all.filter((r) => r.region === region)) {
         const row = el('div', 'notebook-row');

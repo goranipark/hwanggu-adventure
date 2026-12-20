@@ -132,6 +132,9 @@ function blinkingOf(time, seed) {
 // opts: { color, eye, time, seed, talking, hit, flip }
 function drawCharacter(ctx, sprite, [x, y, w, h], opts) {
   const { time, seed } = opts;
+  const shadowImg = getImage(`assets/ch/${sprite}_idle.png`);
+  // 발밑 그림자(물속에 사는 잉어 할머니는 빼고). 숨쉬기와 상관없이 땅에 붙어 있다.
+  if (!NO_SHADOW.has(sprite)) drawShadow(ctx, x + w / 2, y + h, shadowImg ? shadowImg.width : w);
   const dy = breathOf(time, seed);
   const mouthOpen = opts.talking && Math.floor(time / 0.12) % 2 === 0;
   const blink = blinkingOf(time, seed);
@@ -323,6 +326,24 @@ function drawExit(ctx, scene, h, locked, orb) {
   }
 }
 
+// 발밑 그림자를 그리지 않는 캐릭터: 물에 몸이 잠겨 있다.
+const NO_SHADOW = new Set(['ch_carp']);
+
+// 발밑 그림자: 픽셀 타원 3줄(가운데 줄이 가장 넓음). 캐릭터 폭의 70%쯤, 반투명 외곽선 색.
+function drawShadow(ctx, cx, footY, width) {
+  const w = Math.max(8, Math.round(width * 0.7));
+  ctx.save();
+  ctx.globalAlpha = 0.4;
+  ctx.fillStyle = UI.outline;
+  const rows = [
+    [Math.round(w * 0.7), -2],
+    [w, -1],
+    [Math.round(w * 0.7), 0]
+  ];
+  for (const [rw, dy] of rows) ctx.fillRect(Math.round(cx - rw / 2), Math.round(footY) + dy, rw, 1);
+  ctx.restore();
+}
+
 // talking: 지금 말하는 캐릭터 id (황구·라니 입 움직임)
 function drawPlayer(ctx, p, time, talking) {
   const x = Math.round(p.x);
@@ -341,6 +362,7 @@ function drawPlayer(ctx, p, time, talking) {
     const frame = order[Math.floor(time * 8) % order.length];
     const img = getImage(`assets/ch/ch_hwanggu_walk_${frame}.png`) || getImage('assets/ch/ch_hwanggu_idle.png');
     const bob = Math.floor(time * 8) % 2;
+    drawShadow(ctx, x, y, img ? img.width : 28);
     if (img) {
       drawImage(ctx, img, Math.round(x - img.width / 2), y - img.height - bob, flip);
       return;

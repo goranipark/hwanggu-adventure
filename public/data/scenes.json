@@ -10,10 +10,10 @@
       "noPlayer": true,
       "hotspots": [
         { "type": "exit", "id": "to_sky", "style": "pin", "rect": [40, 16, 40, 24], "to": "sky_1", "label": "{sky}" },
-        { "type": "exit", "id": "to_stream", "style": "pin", "rect": [44, 84, 40, 24], "to": "stream_1", "label": "{stream}", "unlock": "sky" },
-        { "type": "exit", "id": "to_lab", "style": "pin", "rect": [140, 30, 40, 24], "to": "lab_1", "label": "{lab}", "unlock": "stream" },
-        { "type": "exit", "id": "to_farm", "style": "pin", "rect": [236, 38, 40, 24], "to": "farm_1", "label": "{farm}", "unlock": "lab" },
-        { "type": "exit", "id": "to_pond", "style": "pin", "rect": [212, 90, 48, 28], "to": "pond_1", "label": "{pond}", "unlock": "farm" },
+        { "type": "exit", "id": "to_stream", "style": "pin", "rect": [44, 84, 40, 24], "to": "stream_1", "label": "{stream}" },
+        { "type": "exit", "id": "to_lab", "style": "pin", "rect": [140, 30, 40, 24], "to": "lab_1", "label": "{lab}" },
+        { "type": "exit", "id": "to_farm", "style": "pin", "rect": [236, 38, 40, 24], "to": "farm_1", "label": "{farm}" },
+        { "type": "exit", "id": "to_pond", "style": "pin", "rect": [212, 90, 48, 28], "to": "pond_1", "label": "{pond}", "unlock": "all" },
         { "type": "fx", "id": "tree", "rect": [12, 62, 18, 22], "action": "sparkle", "label": "나무" },
         { "type": "fx", "id": "windmill", "rect": [293, 8, 27, 42], "action": "shake", "label": "풍차" }
       ],

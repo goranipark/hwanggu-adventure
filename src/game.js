@@ -126,8 +126,11 @@ export class Game {
 
   // ----- 상태 -----
 
+  // unlock: 필요한 구슬의 지역 id. "all"이면 구슬 4개가 모두 있어야 열린다(마지막 연못).
   isLocked(h) {
-    return Boolean(h.unlock) && !this.state.orbs.includes(h.unlock);
+    if (!h.unlock) return false;
+    if (h.unlock === 'all') return !this.data.config.regionOrder.every((r) => this.state.orbs.includes(r));
+    return !this.state.orbs.includes(h.unlock);
   }
 
   isSolved(puzzleId) {
@@ -440,7 +443,11 @@ export class Game {
   }
 
   pickUp(h) {
-    if (this.state.inventory.length >= INVENTORY_SIZE) return;
+    // 지역이 모두 열려 있어 여러 지역 물건을 한꺼번에 주울 수 있다. 칸이 다 차면 라니가 알려 준다.
+    if (this.state.inventory.length >= INVENTORY_SIZE) {
+      this.dialogue.say([{ speaker: 'rani', text: this.data.dialogue.ui.bagFull }]).then(() => this.dialogue.close());
+      return;
+    }
     this.state.picked.push(h.item);
     this.state.inventory.push(h.item);
     // 주운 물건이 황구 머리 위로 떠오른다.

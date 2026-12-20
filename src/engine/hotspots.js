@@ -14,6 +14,7 @@ export class Hotspots {
     this.tip.hidden = true;
     overlay.append(this.labels, this.layer, this.tip);
     this.npcLabels = [];
+    this.pinLabels = new Map(); // 지도 핀 id → 이름표 (설명이 뜨는 동안 숨김)
     this.playerLabels = [];
   }
 
@@ -53,6 +54,7 @@ export class Hotspots {
         place(label, [x + w / 2, y - 1]);
         this.labels.append(label);
         if (h.type === 'npc') this.npcLabels.push({ h, label });
+        else this.pinLabels.set(h, label);
       }
     }
 
@@ -85,7 +87,12 @@ export class Hotspots {
     const name = this.nameOf(h);
     if (!name) return;
     const locked = this.game.isLocked(h);
-    this.tip.textContent = extra ?? (locked ? `${name} · ${this.data.dialogue.ui.locked}` : name);
+    // 핀 이름표 자리에 설명이 뜨므로, 겹치지 않게 그 이름표는 잠깐 숨긴다.
+    for (const [pin, label] of this.pinLabels) label.hidden = pin === h;
+    const ui = this.data.dialogue.ui;
+    // 구슬 4개가 다 필요한 곳(연못)은 무엇을 해야 열리는지 알려 준다.
+    const lockText = h.unlock === 'all' ? ui.lockedAll ?? ui.locked : ui.locked;
+    this.tip.textContent = extra ?? (locked ? `${name} · ${lockText}` : name);
     this.tip.hidden = false;
     // 화면 가장자리에 닿으면 안쪽으로 민다.
     const s = this.game.screen.scale;
@@ -100,6 +107,7 @@ export class Hotspots {
 
   hideTip() {
     this.tip.hidden = true;
+    for (const label of this.pinLabels?.values() ?? []) label.hidden = false;
   }
 
   setVisible(visible) {

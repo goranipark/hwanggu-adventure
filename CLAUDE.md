@@ -27,7 +27,7 @@ npm run assets       # 애셋 공장 http://127.0.0.1:5199 (선생님 PC 전용,
 - **이름 자리 표시**: JSON 안의 모든 문자열은 불러올 때 `{village}`, `{pond:이/가}` 같은 자리 표시가 `config.names`로 바뀐다(`src/engine/names.js`). 조사는 「받침 있을 때/없을 때」 순서이고 받침을 보고 자동으로 고른다. 장소 이름을 문장에 직접 쓰지 말고 자리 표시를 쓴다.
 - **화면**: 논리 해상도 320×180을 정수배로 키운다(`src/engine/screen.js`). 위 136px는 캔버스 장면(`src/engine/scene.js`가 배경 → 뒤 클릭 반응 → 주민·악당 → 탱구·라니 → 앞 장식 순으로 그림), 그 위 HTML 층(`#overlay`)에 핫스팟·말풍선·하단 계기판·퍼즐 창이 올라간다. HTML 요소는 `place(el, [x, y, w, h])`로 논리 좌표에 놓고 CSS 변수 `--s`(배율)로 따라간다.
 - **흐름**: `src/main.js` → `Game`(`src/game.js`)이 시작 화면, 장면 이동(걸어 나가기 → 밀어 넣기), 핫스팟 클릭, 저장을 묶는다. 핫스팟 종류는 `exit`(장면 이동, `unlock`은 필요한 구슬), `npc`(대화·결투), `fx`(클릭 반응). 시스템은 `src/systems/`(대화, 결투, 최종장, 물건, 저장, 소리, 읽어주기), 퍼즐은 `src/puzzles/`, 화면 부품은 `src/ui/`에 있다.
-- **진행 규칙**: 지역 순서는 `config.regionOrder`(sky → stream → lab → farm → 마지막 연못). 지역마다 물건 3개를 새 게임 때 `itemSlots`에 무작위로 숨기고(`inventory.js`), 물건으로 퍼즐 3개를 풀면 부하가 나타난다. 부하와의 결투에서 이기면 구슬을 얻고 다음 길이 열린다. 결투 보기는 대화로 배운 「받아칠 말」(`rebuttals.json`)에서 만든다(`duel.js`의 `buildChoices`).
+- **진행 규칙**: 네 지역은 처음부터 모두 열려 있고, 연못 입구만 `"unlock": "all"`(구슬 4개)로 잠겨 있다. `config.regionOrder`(sky → stream → lab → farm)는 권장 순서와 구슬·수첩 표시 순서다. 지역마다 물건 3개를 새 게임 때 그 물건이 필요한 주민과 다른, 될 수 있는 한 먼 장면의 `itemSlots`에 숨기고(`inventory.js`), 물건으로 퍼즐 3개를 풀면 부하가 나타난다. 부하와의 결투에서 이기면 구슬을 얻는다. 결투 보기는 대화로 배운 「받아칠 말」(`rebuttals.json`)에서 만든다(`duel.js`의 `buildChoices`).
 - **퍼즐**: 퍼즐마다 `versions`가 여러 개라서 틀리면 다른 버전으로 바뀐다. 조작 방식은 `src/puzzles/types.js`의 `order / sort / select / match / find / choose`이고, 모두 `{ el, needsCheck, evaluate, markWrong }` 모양을 돌려준다.
 - **저장**: `localStorage`에 `hwanggu:save:{반 코드}:{번호}`로 학생마다 따로 저장한다. 실명은 받지도 저장하지도 않는다(반 코드 + 번호 + 뽑은 별명). 저장 모양은 `save.js`의 `newState`이므로, 바꾸면 예전 저장과 호환되는지 챙긴다(`game.js`의 `??=` 보정 참고).
 
