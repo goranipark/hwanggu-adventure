@@ -309,9 +309,12 @@ body {
 }
 
 .choices[data-layout='duel'] .choice {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--s) * 2px);
   white-space: normal;
   word-break: keep-all;
-  line-height: 1.15;
+  line-height: 1.08;
 }
 
 /* 결투 점수판: ● 이긴 판, ✕ 진 판, ○ 남은 판 */
@@ -553,8 +556,8 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 5px;
+  padding: 6px 12px;
   background: #1b1f3b;
   border: 3px solid #e8c170;
   pointer-events: auto;
@@ -563,8 +566,8 @@ body {
 
 /* 창 제목 줄은 오른쪽 위 구석 버튼(x 266 이후) 밑으로 들어가지 않게 비워 둔다. */
 .puzzle-prompt {
-  padding-right: calc(var(--s) * 50px);
-  line-height: 1.3;
+  padding-right: calc(var(--s) * 54px);
+  line-height: 1.25;
   color: #ffd34e;
   text-shadow: var(--outline);
   word-break: keep-all;
@@ -625,7 +628,7 @@ body {
 .board {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
 .zone {

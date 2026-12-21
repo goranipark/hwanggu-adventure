@@ -190,7 +190,7 @@
         {
           "id": "C",
           "type": "choose",
-          "prompt": "북극성을 찾았어요! 북쪽으로 가는 길은 어느 길일까요?",
+          "prompt": "밤하늘에 여러 별이 보여요! 북쪽으로 가려면 어느 별 쪽을 보고 걸어야 할까요?",
           "options": [
             { "id": "polaris", "label": "북극성 쪽 길", "correct": true },
             { "id": "bright", "label": "가장 밝은 별 쪽 길" },
@@ -267,7 +267,7 @@
         {
           "id": "B",
           "type": "order",
-          "prompt": "토끼풀·토끼·뱀을 먹히는 것에서 먹는 것 순서로 놓아 화살표를 이어 주세요.",
+          "prompt": "뱀·토끼풀·토끼를 먹히는 것에서 먹는 것 순서로 놓아 화살표를 이어 주세요.",
           "arrows": true,
           "cards": [
             { "id": "clover", "label": "토끼풀" },

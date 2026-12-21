@@ -170,9 +170,10 @@ function select(v) {
     evaluate() {
       if (![...board.place.values()].includes('pick')) return { incomplete: true };
       const wrong = v.cards
-        .filter((c) => (board.place.get(c.id) === 'pick') !== Boolean(c.correct))
+        .filter((c) => board.place.get(c.id) === 'pick' && !c.correct)
         .map((c) => c.id);
-      return { ok: wrong.length === 0, wrong };
+      const ok = v.cards.every((c) => (board.place.get(c.id) === 'pick') === Boolean(c.correct));
+      return { ok, wrong };
     },
     markWrong: board.markWrong
   };

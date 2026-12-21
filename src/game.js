@@ -589,8 +589,8 @@ export class Game {
   }
 
   anchorOf(speaker) {
-    // 퍼즐 창이 열려 있으면 라니는 하단의 라니 버튼에서 말한다(창 속 카드를 가리지 않게).
-    if (speaker === 'rani' && this.puzzle?.isOpen) return [62, 140];
+    // 퍼즐 창이 열려 있거나 지도 화면이면 라니는 하단의 라니 버튼에서 말한다.
+    if (speaker === 'rani' && (this.puzzle?.isOpen || this.scene.noPlayer)) return [62, 140];
     if (this.duel) {
       const o = this.duel.opponent;
       // 대장은 키가 커서 머리 위에 띄우면 점수판을 가리므로 무대 가운데 쪽 낮은 자리에 띄운다.
@@ -717,12 +717,12 @@ export class Game {
   }
 }
 
-// 킁킁 반짝임: 1초 동안 0.25초씩 켜졌다 꺼짐(초당 2회, 깜빡임 기준 3회 이하)
+// 킁킁 반짝임: 2.4초 동안 0.3초씩 켜졌다 꺼짐(초당 약 1.7회, 깜빡임 기준 3회 이하)
 Game.prototype.drawSniff = function drawSniff(ctx, view) {
   if (this.sniffStart === undefined) return;
   const t = this.time - this.sniffStart;
-  if (t > 1) return;
-  if (Math.floor(t / 0.25) % 2 !== 0) return;
+  if (t > 2.4) return;
+  if (Math.floor(t / 0.3) % 2 !== 0) return;
   ctx.strokeStyle = UI.highlight;
   ctx.lineWidth = 1;
   const rects = [

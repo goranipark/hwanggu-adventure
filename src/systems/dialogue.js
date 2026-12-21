@@ -250,7 +250,7 @@ export class Dialogue {
     this.choicesBox.hidden = false;
     this.choicesBox.dataset.count = String(options.length);
     this.choicesBox.dataset.layout = layout;
-    place(this.choicesBox, layout === 'duel' ? [0, 96, 320, 84] : [0, 136, 320, 44]);
+    place(this.choicesBox, layout === 'duel' ? [0, 86, 320, 94] : [0, 136, 320, 44]);
     return new Promise((resolve) => {
       options.forEach((opt, i) => {
         const btn = el('button', 'choice', opt.label);
