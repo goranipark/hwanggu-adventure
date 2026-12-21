@@ -1,0 +1,34 @@
+# 탱구의 모험
+
+초등학교 4학년 과학 내용(달·별, 생태, 기체·온도, 기후)을 퍼즐과 말싸움 결투로 푸는 웹 픽셀 어드벤처 게임입니다. 별도 서버 없이 교실 크롬북 브라우저에서 바로 실행됩니다.
+
+## 구성
+
+- **게임 페이지**: `index.html`
+- **선생님 설정 페이지**: `teacher.html` — 학교·학년·반 코드, 제목, 주인공/마을/지역/구슬/캐릭터 이름, 별명 낱말, 기본 옵션을 바꿔 학생용 링크(`?s=...`)나 `config.json` 파일을 만들 수 있습니다.
+- **게임 데이터**: `public/data/` (`config.json`, `scenes.json`, `puzzles.json`, `rebuttals.json`, `dialogue.json`, `credits.json`)
+  - 코드는 엔진이고, 모든 장면·대사·퍼즐·결투 문장은 JSON에 들어 있습니다.
+- **저장 방식**: 실명 없이 `반 코드 + 번호 + 뽑은 별명` 기준으로 브라우저 `localStorage`에 저장됩니다.
+
+## 로컬 실행
+
+Node.js가 설치되어 있다면:
+
+```bash
+npm install
+npm run dev      # 개발 서버 (http://localhost:5173)
+npm run build    # dist/ 빌드
+npm run preview  # 빌드 결과 확인
+```
+
+윈도우 PC에 Node.js가 없다면 `setup.bat`을 더블클릭하면 설치부터 개발 서버 실행까지 자동으로 진행합니다.
+
+## 배포
+
+`main` 브랜치에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 `dist/`를 빌드해 GitHub Pages에 자동으로 배포합니다. `vite.config.js`의 `base: './'` 설정 덕분에 하위 주소에서도 그대로 동작합니다.
+
+## 라이선스
+
+- **코드**: MIT ([LICENSE](LICENSE))
+- **그림과 글**: CC BY-NC-SA 4.0 ([LICENSE-CONTENT.md](LICENSE-CONTENT.md))
+- 출처 상세는 게임 내 「만든 사람」 화면(`public/data/credits.json`)에서 확인할 수 있습니다.

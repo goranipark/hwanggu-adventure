@@ -192,7 +192,9 @@ function check(s, warns) {
 }
 
 let current = null;
+let updateSeq = 0;
 async function update() {
+  const seq = ++updateSeq;
   const s = readForm();
   const warns = [];
   check(s, warns);
@@ -206,6 +208,7 @@ async function update() {
   // 별명 낱말을 그대로 두었으면 링크에 넣지 않아 링크를 짧게 한다.
   const same = JSON.stringify(s.nickname.parts) === JSON.stringify(config.nickname.parts);
   const code = await encodeSettings(same ? { ...s, nickname: undefined } : s);
+  if (seq !== updateSeq) return;
   const url = new URL('./', location.href);
   url.searchParams.set(SETTINGS_PARAM, code);
   $('link').value = url.href;

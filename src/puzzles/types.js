@@ -331,10 +331,12 @@ function find(v, ctx) {
   }
   // 판 크기는 화면 배율과 퍼즐 창 높이에 따라 바뀌므로, 창에 붙인 직후와 크기가 바뀔 때마다 글자를 칸에 다시 맞춘다.
   const fitAll = () => labels.forEach(([node, text]) => fitLabel(node, text));
-  new ResizeObserver(fitAll).observe(root);
+  const observer = new ResizeObserver(fitAll);
+  observer.observe(root);
   return {
     el: root,
     relayout: fitAll,
+    destroy: () => observer.disconnect(),
     needsCheck: need > 1,
     evaluate() {
       if (chosen.size < need) return { incomplete: true };

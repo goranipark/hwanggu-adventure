@@ -853,6 +853,27 @@ body {
   outline: 3px solid #e0524a;
 }
 
+.spot-box.wrong::after,
+.spot-star.wrong::before {
+  content: '✕';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 11px;
+  line-height: 1;
+  color: #e0524a;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.spot-star.wrong::before {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 2px #1a1420;
+}
+
 /* 실험 고르기 보기 */
 .options {
   display: flex;
@@ -887,6 +908,13 @@ body {
 .option.wrong {
   background: #f6c9c5;
   border-color: #e0524a;
+}
+
+.option.wrong::after {
+  content: '✕';
+  margin-left: 4px;
+  color: #e0524a;
+  font-weight: bold;
 }
 
 /* 킁킁: 누를 수 있는 곳이 잠깐 반짝 (초당 2회) */

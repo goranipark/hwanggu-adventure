@@ -59,6 +59,8 @@ export class PuzzlePanel {
   }
 
   build() {
+    this.renderer?.destroy?.();
+    this.renderer = null;
     const ui = this.game.data.dialogue.ui;
     const v = this.version;
     this.root.replaceChildren();
@@ -155,13 +157,18 @@ export class PuzzlePanel {
 
   // 킁킁: 누를 수 있는 곳이 잠깐 반짝인다.
   sniff() {
+    clearTimeout(this.sniffTimer);
     this.root.classList.remove('sniff');
     void this.root.offsetWidth;
     this.root.classList.add('sniff');
-    setTimeout(() => this.root.classList.remove('sniff'), 1000);
+    this.sniffTimer = setTimeout(() => this.root.classList.remove('sniff'), 1000);
   }
 
   close(ok) {
+    clearTimeout(this.sniffTimer);
+    this.root.classList.remove('sniff');
+    this.renderer?.destroy?.();
+    this.renderer = null;
     this.root.hidden = true;
     this.root.replaceChildren();
     this.game.mode = 'idle';
