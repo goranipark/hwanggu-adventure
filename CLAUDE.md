@@ -18,6 +18,7 @@ npm run assets       # 애셋 공장 http://127.0.0.1:5199 (선생님 PC 전용,
 - 테스트·린트는 없다. 확인은 개발 서버에서 직접 해 본다.
 - 개발 서버에서만: `?orbs=sky,stream` 처럼 구슬을 미리 얻은 상태로 시작하고, `window.__game`으로 게임 객체를 볼 수 있다.
 - `main`에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드해서 GitHub Pages에 올린다. `vite.config.js`의 `base: './'`는 하위 주소 배포 때문이니 바꾸지 않는다.
+- 페이지는 두 개다: 게임(`index.html`)과 선생님 설정(`teacher.html`, `src/teacher/`). 설정 페이지는 이름·반·옵션을 `?s=…` 학생용 링크로 만들고, 게임은 `src/engine/settings.js`로 그 값을 config.json 위에 덮어쓴다. 바꿀 수 있는 칸을 늘리면 `applySettings`와 설정 페이지를 함께 고친다.
 - `setup.bat`은 Node가 없는 PC에서 설치부터 개발 서버 실행까지 해 주는 교사용 파일이다.
 
 ## 구조의 큰 그림

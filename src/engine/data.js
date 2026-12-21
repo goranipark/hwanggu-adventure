@@ -1,5 +1,6 @@
 // public/data 안의 JSON 6개를 불러와 이름 자리 표시를 바꿔 넣는다.
 import { fillDeep } from './names.js';
+import { applySettings, readLinkSettings } from './settings.js';
 
 const FILES = ['config', 'scenes', 'puzzles', 'rebuttals', 'dialogue', 'credits'];
 
@@ -14,6 +15,15 @@ export async function loadAll() {
     })
   );
   const data = Object.fromEntries(entries);
+  // 선생님 설정 링크(?s=…)로 들어왔으면 이름·반·옵션을 그 값으로 바꾼다.
+  let link;
+  try {
+    link = await readLinkSettings();
+  } catch (err) {
+    console.error(err);
+    throw new Error(data.dialogue.ui.badSettingsLink);
+  }
+  if (link) data.config = applySettings(data.config, link, data.dialogue.ui.classNameFormat);
   const names = data.config.names;
   for (const name of FILES) data[name] = fillDeep(data[name], names);
   return data;

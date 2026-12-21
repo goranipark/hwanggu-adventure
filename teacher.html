@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>선생님 설정</title>
+  </head>
+  <body>
+    <main class="t-page">
+      <header class="t-head">
+        <h1>선생님 설정</h1>
+        <p>우리 학교에 맞게 이름과 반을 바꾸고, 만들어진 <b>학생용 링크</b>를 클래스룸에 올려 주세요. 바꾼 내용은 링크 안에만 담기고, 어디에도 저장되지 않아요.</p>
+      </header>
+
+      <form id="form" class="t-form" autocomplete="off">
+        <section class="t-card">
+          <h2>1. 학교와 반</h2>
+          <div class="t-grid">
+            <label>학교 줄임말<input name="prefix" required pattern="[a-z0-9]{2,8}" placeholder="예: hjes" /></label>
+            <label>학년<select name="grade"></select></label>
+            <label>반 수<input name="count" type="number" min="1" max="15" required /></label>
+          </div>
+          <p class="t-help">영어 소문자·숫자 2~8자예요. 반 코드 앞에 붙어서 다른 학교와 저장 기록이 섞이지 않게 해요.</p>
+          <p class="t-codes" id="codes"></p>
+        </section>
+
+        <section class="t-card">
+          <h2>2. 이름</h2>
+          <div class="t-grid">
+            <label>게임 제목<input name="title" maxlength="20" /></label>
+            <label>주인공 이름<input name="hero" maxlength="6" /></label>
+            <label>마을<input name="village" maxlength="10" /></label>
+            <label>연못<input name="pond" maxlength="10" /></label>
+          </div>
+          <h3>지역 4곳과 구슬</h3>
+          <p class="t-help">배경 그림이 천문대·개울·과학관·농장이라서, 그 종류가 들어간 이름이 잘 어울려요. 예: 「○○산 천문대」</p>
+          <div class="t-grid t-grid-2" id="regions"></div>
+        </section>
+
+        <details class="t-card">
+          <summary>3. 더 바꾸기 (캐릭터 이름, 별명 낱말, 처음 설정)</summary>
+          <h3>캐릭터 이름</h3>
+          <div class="t-grid" id="characters"></div>
+          <h3>별명 낱말</h3>
+          <p class="t-help">학생 별명은 세 묶음에서 낱말을 하나씩 뽑아 만들어요(예: 고구마먹는 안경쓴 너구리). 낱말은 띄어쓰기 없이 5자까지, 묶음마다 5~40개를 쉼표로 나눠 적어 주세요.</p>
+          <label>하는 일<textarea name="nick0" rows="3"></textarea></label>
+          <label>모습<textarea name="nick1" rows="3"></textarea></label>
+          <label>동물<textarea name="nick2" rows="3"></textarea></label>
+          <h3>처음 설정</h3>
+          <div class="t-grid">
+            <label class="t-check"><input type="checkbox" name="sfx" />소리 켜고 시작</label>
+            <label class="t-check"><input type="checkbox" name="readAloud" />읽어주기 켜고 시작</label>
+            <label>몇 번 틀리면 라니가 설명할까요<input name="hintAfterWrong" type="number" min="1" max="5" /></label>
+          </div>
+        </details>
+      </form>
+
+      <section class="t-card t-preview">
+        <h2>미리보기</h2>
+        <div class="t-map-wrap"><div class="t-map" id="map"></div></div>
+        <ul class="t-warn" id="warn"></ul>
+        <div class="t-lines" id="lines"></div>
+      </section>
+
+      <section class="t-card t-out">
+        <h2>4. 학생용 링크</h2>
+        <div class="t-row">
+          <input id="link" readonly />
+          <button type="button" id="copy">링크 복사</button>
+          <a id="open" target="_blank" rel="noopener">새 탭에서 해 보기</a>
+        </div>
+        <p class="t-help" id="status"></p>
+        <h3>다른 방법</h3>
+        <div class="t-row">
+          <button type="button" id="download">config.json 내려받기</button>
+          <span class="t-help">게임을 직접 배포하는 선생님은 이 파일을 public/data/에 넣어 주세요.</span>
+        </div>
+        <div class="t-row">
+          <input id="paste" placeholder="예전에 만든 학생용 링크를 붙여 넣으면 그 설정을 불러와요" />
+          <button type="button" id="load">불러오기</button>
+          <button type="button" id="reset">처음 값으로</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/teacher/teacher.js"></script>
+  </body>
+</html>
