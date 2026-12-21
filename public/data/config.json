@@ -2,8 +2,8 @@
   "title": "탱구의 모험",
   "names": {
     "hero": "탱구",
-    "village": "황지 마을",
-    "pond": "황지연못",
+    "village": "맑은샘 마을",
+    "pond": "맑은샘 연못",
     "sky": "뒷산 별빛 천문대",
     "stream": "숲속 개울",
     "lab": "마을 과학관",
@@ -43,28 +43,44 @@
   ],
   "classes": [
     {
-      "code": "hjes41",
+      "code": "class41",
       "label": "4학년 1반"
     },
     {
-      "code": "hjes42",
+      "code": "class42",
       "label": "4학년 2반"
     },
     {
-      "code": "hjes43",
+      "code": "class43",
       "label": "4학년 3반"
     },
     {
-      "code": "hjes44",
+      "code": "class44",
       "label": "4학년 4반"
     },
     {
-      "code": "hjes45",
+      "code": "class45",
       "label": "4학년 5반"
     },
     {
-      "code": "hjes46",
+      "code": "class46",
       "label": "4학년 6반"
+    },
+    {
+      "code": "class47",
+      "label": "4학년 7반"
+    },
+    {
+      "code": "class48",
+      "label": "4학년 8반"
+    },
+    {
+      "code": "class49",
+      "label": "4학년 9반"
+    },
+    {
+      "code": "class410",
+      "label": "4학년 10반"
     }
   ],
   "leaderboard": {

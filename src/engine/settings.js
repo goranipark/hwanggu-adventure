@@ -28,7 +28,7 @@ function cleanText(value, max) {
     .slice(0, max);
 }
 
-// 반 목록 만들기: 학교 줄임말 + 학년 + 반 번호 (예: hjes41). 반 이름 모양은 dialogue.json ui.classNameFormat
+// 반 목록 만들기: 학교 줄임말 + 학년 + 반 번호 (예: hanbit41). 반 이름 모양은 dialogue.json ui.classNameFormat
 export function buildClasses({ prefix, grade, count }, format = '{grade}-{n}') {
   const p = cleanPrefix(prefix);
   const g = clampInt(grade, 1, 6, 4);

@@ -1,5 +1,5 @@
 // 선생님 설정 페이지: 이름·반·옵션을 바꾸고 학생용 링크(?s=…)나 config.json을 만든다.
-// 바꾼 값은 링크 안에만 담긴다. 이 페이지는 이 브라우저에 쓰던 값을 기억해 두기만 한다.
+// 바꾼 값은 링크 안에 담기고 서버로 보내지 않는다. 쓰던 값은 이 브라우저에만 기억해 둔다.
 import './teacher.css';
 import { loadFonts } from '../engine/fonts.js';
 import { fillNames } from '../engine/names.js';
@@ -47,13 +47,13 @@ const mapScene = scenes.scenes.find((s) => s.id === scenes.start) ?? scenes.scen
 // ----- 처음 값 (지금 config.json) -----
 
 function defaultSettings() {
-  const first = config.classes[0]?.code ?? 'school41';
-  const m = first.match(/^([a-z0-9]*?)(\d)(\d+)$/);
+  const m = (config.classes[0]?.code ?? '').match(/^([a-z0-9]*?)(\d)(\d+)$/);
   return {
     title: config.title,
     names: { ...config.names },
     characters: { ...config.characters },
-    classes: { prefix: m ? m[1] : 'school', grade: m ? Number(m[2]) : 4, count: config.classes.length || 1 },
+    // 학교 줄임말은 비워 둔다. 선생님이 직접 적어야 다른 학교와 반 코드가 섞이지 않는다.
+    classes: { prefix: '', grade: m ? Number(m[2]) : 4, count: config.classes.length || 1 },
     nickname: { parts: config.nickname.parts.map((l) => [...l]) },
     options: {
       sfx: config.options.sfx,
@@ -177,8 +177,10 @@ function drawLines(cfg) {
   for (const [key] of REGIONS) said('hwanggu', fillNames(dialogue.final.placeOrb, { orb: names[`${key}Orb`] }));
 }
 
+const prefixOk = (s) => /^[a-z0-9]{2,8}$/.test(s.classes.prefix);
+
 function check(s, warns) {
-  if (!/^[a-z0-9]{2,8}$/.test(s.classes.prefix)) warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
+  if (!prefixOk(s)) warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
   s.nickname.parts.forEach((list, i) => {
     const title = ['하는 일', '모습', '동물'][i];
     const long = list.filter((w) => w.replace(/ /g, '').length > LIMITS.word);
@@ -200,10 +202,26 @@ async function update() {
   check(s, warns);
   const cfg = applySettings(config, s, classNameFormat);
   current = { settings: s, config: cfg };
-  $('codes').textContent = `반 코드: ${cfg.classes.map((c) => `${c.label} ${c.code}`).join(' · ')}`;
+  const ready = prefixOk(s);
+  $('codes').textContent = ready ? `반 코드: ${cfg.classes.map((c) => `${c.label} ${c.code}`).join(' · ')}` : '';
   drawMap(cfg, warns);
   drawLines(cfg);
   $('warn').replaceChildren(...warns.map((w) => el('li', null, w)));
+
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(s));
+  } catch {
+    // 기억해 두지 못해도 링크는 만들어진다.
+  }
+
+  // 학교 줄임말이 없으면 링크를 만들지 않는다.
+  $('copy').disabled = !ready;
+  if (!ready) {
+    $('link').value = '';
+    $('open').removeAttribute('href');
+    $('status').textContent = '맨 위 「학교 줄임말」을 영어 소문자·숫자 2~8자로 적으면 링크가 만들어져요.';
+    return;
+  }
 
   // 별명 낱말을 그대로 두었으면 링크에 넣지 않아 링크를 짧게 한다.
   const same = JSON.stringify(s.nickname.parts) === JSON.stringify(config.nickname.parts);
@@ -214,11 +232,6 @@ async function update() {
   $('link').value = url.href;
   $('open').href = url.href;
   $('status').textContent = `링크 길이 ${url.href.length}자`;
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(s));
-  } catch {
-    // 기억해 두지 못해도 링크는 만들어진다.
-  }
 }
 
 // 미리보기 지도를 화면 폭에 맞춘다.

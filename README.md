@@ -8,7 +8,8 @@
 - **선생님 설정 페이지**: `teacher.html` — 학교·학년·반 코드, 제목, 주인공/마을/지역/구슬/캐릭터 이름, 별명 낱말, 기본 옵션을 바꿔 학생용 링크(`?s=...`)나 `config.json` 파일을 만들 수 있습니다.
 - **게임 데이터**: `public/data/` (`config.json`, `scenes.json`, `puzzles.json`, `rebuttals.json`, `dialogue.json`, `credits.json`)
   - 코드는 엔진이고, 모든 장면·대사·퍼즐·결투 문장은 JSON에 들어 있습니다.
-- **저장 방식**: 실명 없이 `반 코드 + 번호 + 뽑은 별명` 기준으로 브라우저 `localStorage`에 저장됩니다.
+- **저장 방식**: 실명 없이 `반 코드 + 번호 + 뽑은 별명` 기준으로 브라우저 `localStorage`에 저장됩니다. 서버로 보내지 않습니다.
+- **기본값**: 링크 없이 열면 「맑은샘 마을」과 4학년 1~10반(`class41`~`class410`)이 나옵니다. 학교에 맞게 쓰려면 설정 페이지에서 만든 링크로 들어옵니다.
 
 ## 로컬 실행
 
@@ -26,6 +27,11 @@ npm run preview  # 빌드 결과 확인
 ## 배포
 
 `main` 브랜치에 푸시하면 GitHub Actions(`.github/workflows/deploy.yml`)가 `dist/`를 빌드해 GitHub Pages에 자동으로 배포합니다. `vite.config.js`의 `base: './'` 설정 덕분에 하위 주소에서도 그대로 동작합니다.
+
+## 오류 신고
+
+- 게임을 소개한 교사 커뮤니티 글의 댓글이나 [GitHub Issues](https://github.com/goranipark/hwanggu-adventure/issues)에 남겨 주세요.
+- 어느 지역의 어떤 퍼즐·대사인지와 화면 사진을 함께 적어 주시면 찾기 쉽습니다. 학교 이름이나 학생 정보는 적지 말아 주세요.
 
 ## 라이선스
 

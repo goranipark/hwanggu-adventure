@@ -10,14 +10,14 @@
     <main class="t-page">
       <header class="t-head">
         <h1>선생님 설정</h1>
-        <p>우리 학교에 맞게 이름과 반을 바꾸고, 만들어진 <b>학생용 링크</b>를 클래스룸에 올려 주세요. 바꾼 내용은 링크 안에만 담기고, 어디에도 저장되지 않아요.</p>
+        <p>우리 학교에 맞게 이름과 반을 바꾸고, 만들어진 <b>학생용 링크</b>를 클래스룸에 올려 주세요. 바꾼 내용은 링크 안에 담겨요. 서버로 보내지 않고, 다시 열 때 이어서 고칠 수 있게 이 브라우저에만 기억해 둬요.</p>
       </header>
 
       <form id="form" class="t-form" autocomplete="off">
         <section class="t-card">
           <h2>1. 학교와 반</h2>
           <div class="t-grid">
-            <label>학교 줄임말<input name="prefix" required pattern="[a-z0-9]{2,8}" placeholder="예: hjes" /></label>
+            <label>학교 줄임말<input name="prefix" required pattern="[a-z0-9]{2,8}" placeholder="예: hanbit" /></label>
             <label>학년<select name="grade"></select></label>
             <label>반 수<input name="count" type="number" min="1" max="15" required /></label>
           </div>

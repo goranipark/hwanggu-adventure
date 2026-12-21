@@ -211,3 +211,11 @@ button:hover,
 .t-row a:hover {
   color: #ffd34e;
 }
+
+/* 학교 줄임말을 적기 전에는 링크 단추를 쓸 수 없다. */
+button:disabled,
+.t-row a:not([href]) {
+  opacity: 0.45;
+  color: var(--cream);
+  cursor: not-allowed;
+}
