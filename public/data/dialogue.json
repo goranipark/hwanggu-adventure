@@ -60,9 +60,15 @@
     "copyRecord": "기록 복사",
     "copyRecordDone": "복사했어요!",
     "copyRecordFail": "복사 안 됨",
-    "copyRecordFormat": "{class} {number}번 {nickname} / 걸린 시간 {min}분 {sec}초 / 첫 시도 {m}/{n} / 힌트 {hints}개 / 받아칠 말 {got}/{all}",
+    "copyRecordFormat": "{class} {number}번 {nickname} / 첫 시도 {m}/{n} / 힌트 {hints}개 / 받아칠 말 {got}/{all} / 걸린 시간 {min}분 {sec}초",
     "endingCredits": "만든 사람",
     "endingClose": "연못으로",
+    "againButton": "한 번 더 도전",
+    "againStart": "{round}번째 모험이야! 이번엔 주민들이 다른 문제를 낼 거야. 물건도 다른 곳에 숨었어!",
+    "againNotYet": "지금 모험부터 끝내 보자! 아직 풀 문제가 {n}개 남았어.",
+    "againDone": "{round}번째 모험도 다 풀었어! 기록을 보자.",
+    "endingRoundName": "{nickname} · {round}번째 모험",
+    "copyRecordRound": " / {round}번째 모험",
     "creditsTitle": "만든 사람",
     "creditsMade": "{village} 대모험을 함께 만든 것들",
     "creditsBack": "돌아가기"
@@ -546,6 +552,10 @@
         {
           "label": "내 기록 다시 보기",
           "action": "record"
+        },
+        {
+          "label": "한 번 더 도전하기",
+          "action": "again"
         },
         {
           "label": "만든 사람 보기",

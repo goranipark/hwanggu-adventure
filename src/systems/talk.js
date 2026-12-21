@@ -64,6 +64,12 @@ export async function talkTo(game, h) {
     }
 
     // 맑아진 연못: 기록 다시 보기, 만든 사람
+    if (choice.action === 'again') {
+      dlg.close();
+      await game.startNextRound();
+      return;
+    }
+
     if (choice.action === 'record' || choice.action === 'credits') {
       dlg.close();
       if (choice.action === 'record') await game.ending.showRecord();
@@ -96,4 +102,5 @@ export async function useItemOn(game, h, itemId) {
     await dlg.say([{ speaker: 'rani', text: game.minionLine(region) }]);
   }
   dlg.close();
+  await game.finishRoundIfDone();
 }

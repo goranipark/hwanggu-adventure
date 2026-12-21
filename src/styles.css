@@ -390,6 +390,12 @@ body {
   color: #5bbf5b;
 }
 
+/* 첫 시도에 맞힌 문제: 엔딩에서 가장 눈에 띄게 금색으로 */
+.ending-row.main,
+.ending-row.main .ending-value {
+  color: #ffd34e;
+}
+
 /* 인벤토리 물건 */
 .inv-item {
   width: 100%;

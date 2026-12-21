@@ -15,6 +15,7 @@ import { fillNames } from './engine/names.js';
 import { Notebook } from './ui/notebook.js';
 import { Ending } from './ui/ending.js';
 import { challengeMinion } from './systems/duel.js';
+import { computeResult } from './systems/final.js';
 import { el, place } from './engine/screen.js';
 import { sound } from './systems/sound.js';
 
@@ -101,6 +102,7 @@ export class Game {
     if (!loaded) await this.waitForImages(loading, () => progress);
     this.state = save ?? newState(player, this.data, placeItems(this.data));
     this.state.duels ??= {};
+    this.state.round ??= 1;
     // 시험용 지름길(?orbs=)은 개발 서버에서만 작동한다.
     if (import.meta.env.DEV) applyDevOrbs(this.state);
     if (!this.scenes.has(this.state.scene)) this.state.scene = this.data.scenes.start || 'map';
@@ -181,6 +183,54 @@ export class Game {
     this.rebuildHotspots(); // 마지막 퍼즐이면 부하가 나타난다
     this.refreshHud();
     this.save();
+  }
+
+  // 한 번 더 도전: 엔딩 뒤에 퍼즐 12개를 아직 안 본 다른 버전으로 다시 푼다.
+  // 구슬·받아칠 말은 그대로 두고, 물건은 새로 숨긴다. 앞 판 기록은 rounds에 남긴다.
+  async startNextRound() {
+    const s = this.state;
+    if (!s.result) {
+      // 지금 판을 아직 다 풀지 않았으면 남은 퍼즐 수만 알려 준다.
+      const left = this.data.puzzles.puzzles.filter((p) => !this.isSolved(p.id)).length;
+      await this.dialogue.say([{ speaker: 'rani', text: fillNames(this.data.dialogue.ui.againNotYet, { n: left }) }]);
+      this.dialogue.close();
+      return;
+    }
+    s.rounds = [...(s.rounds ?? []), s.result];
+    s.round = (s.round ?? 1) + 1;
+    s.roundStartSeconds = s.playSeconds;
+    const puzzles = {};
+    for (const def of this.data.puzzles.puzzles) {
+      const prev = s.puzzles[def.id]?.version;
+      const others = def.versions.filter((v) => v.id !== prev);
+      const pool = others.length ? others : def.versions;
+      puzzles[def.id] = { tries: 0, hints: 0, done: false, version: pool[Math.floor(Math.random() * pool.length)].id };
+    }
+    s.puzzles = puzzles;
+    s.inventory = [];
+    s.picked = [];
+    s.itemSlots = placeItems(this.data);
+    s.result = null;
+    this.selectItem(null);
+    this.save();
+    this.enterScene('map', null);
+    this.refreshHud();
+    const ui = this.data.dialogue.ui;
+    await this.dialogue.say([{ speaker: 'rani', text: fillNames(ui.againStart, { round: s.round }) }]);
+    this.dialogue.close();
+  }
+
+  // 한 번 더 도전에서 퍼즐을 모두 풀면 그 판의 기록을 보여 준다.
+  async finishRoundIfDone() {
+    const s = this.state;
+    if ((s.round ?? 1) < 2 || s.result) return;
+    if (!this.data.puzzles.puzzles.every((p) => this.isSolved(p.id))) return;
+    s.result = computeResult(this);
+    this.save();
+    const ui = this.data.dialogue.ui;
+    await this.dialogue.say([{ speaker: 'rani', text: fillNames(ui.againDone, { round: s.round }) }]);
+    this.dialogue.close();
+    await this.ending.showRecord();
   }
 
   // 지역 퍼즐 3개를 다 풀었는지

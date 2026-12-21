@@ -46,18 +46,21 @@ export class Ending {
   showRecord() {
     const { data, state } = this.game;
     const ui = data.dialogue.ui;
-    const r = state.result;
+    const r = state.result ?? state.rounds?.at(-1); // 한 번 더 도전 중이면 앞 판 기록
     if (!r) return Promise.resolve();
+    // 빨리 끝내기 경쟁이 되지 않게 첫 시도에 맞힌 문제를 맨 위에, 걸린 시간은 맨 아래에 둔다.
+    const round = r.round ?? 1;
     const rows = [
-      [ui.endingTime, fillNames(ui.endingMinutes, { min: Math.floor(r.playSeconds / 60), sec: r.playSeconds % 60 })],
-      [ui.endingFirstTry, fillNames(ui.endingOf, { n: r.totalQuestions, m: r.firstTryCorrect })],
+      [ui.endingFirstTry, fillNames(ui.endingOf, { n: r.totalQuestions, m: r.firstTryCorrect }), true],
       [ui.endingHints, fillNames(ui.endingCount, { n: r.hintsUsed })],
-      [ui.endingRebuttals, fillNames(ui.endingOf, { n: data.rebuttals.rebuttals.length, m: state.rebuttals.length })]
+      [ui.endingRebuttals, fillNames(ui.endingOf, { n: data.rebuttals.rebuttals.length, m: state.rebuttals.length })],
+      [ui.endingTime, fillNames(ui.endingMinutes, { min: Math.floor(r.playSeconds / 60), sec: r.playSeconds % 60 })]
     ];
     const table = el('div', 'puzzle-body ending-rows');
-    table.append(el('div', 'ending-name', `${state.player.nickname}`));
-    for (const [k, v] of rows) {
-      const row = el('div', 'ending-row');
+    const name = round > 1 ? fillNames(ui.endingRoundName, { nickname: state.player.nickname, round }) : state.player.nickname;
+    table.append(el('div', 'ending-name', name));
+    for (const [k, v, main] of rows) {
+      const row = el('div', main ? 'ending-row main' : 'ending-row');
       row.append(el('span', null, k), el('span', 'ending-value', v));
       table.append(row);
     }
@@ -65,16 +68,23 @@ export class Ending {
     footer.append(
       el('div', 'puzzle-message', ui.endingThanks),
       this.copyButton(),
-      this.button(ui.endingCredits, () => this.showCredits()),
       this.button(ui.endingClose, () => this.close(), true)
     );
+    // 한 번 더 도전은 그 판을 다 끝냈을 때만 보인다(도전 중에 앞 판 기록을 볼 때는 숨김).
+    if (state.result) {
+      const again = this.button(ui.againButton, () => {
+        this.close();
+        this.game.startNextRound();
+      });
+      footer.insertBefore(again, footer.lastChild);
+    }
     return this.show([el('div', 'puzzle-prompt', ui.endingTitle), table, footer]);
   }
 
   // 기록 복사: 반·번호·별명·시간·첫 시도·힌트를 한 줄로 복사해 패들렛·설문에 붙여 넣게 한다.
   recordText() {
     const { data, state } = this.game;
-    const r = state.result;
+    const r = state.result ?? state.rounds?.at(-1); // 한 번 더 도전 중이면 앞 판 기록
     const cls = data.config.classes.find((c) => c.code === r.class);
     return fillNames(data.dialogue.ui.copyRecordFormat, {
       class: cls?.label ?? r.class,
@@ -87,7 +97,7 @@ export class Ending {
       hints: r.hintsUsed,
       got: state.rebuttals.length,
       all: data.rebuttals.rebuttals.length
-    });
+    }) + ((r.round ?? 1) > 1 ? fillNames(data.dialogue.ui.copyRecordRound, { round: r.round }) : '');
   }
 
   copyButton() {

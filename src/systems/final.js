@@ -3,10 +3,12 @@ import { fillNames } from '../engine/names.js';
 import { runDuel } from './duel.js';
 
 // 엔딩에 보여주고 나중에 리더보드로 보낼 기록 (03_data.md의 리더보드 기록 항목)
+// round가 2 이상(한 번 더 도전)이면 결투 없이 그 판의 퍼즐과 시간만 센다.
 export function computeResult(game) {
   const s = game.state;
+  const round = s.round ?? 1;
   const puzzles = Object.entries(s.puzzles);
-  const duels = Object.values(s.duels || {});
+  const duels = round > 1 ? [] : Object.values(s.duels || {});
   const firstTryPuzzles = puzzles.filter(([, p]) => p.done && p.firstTry).length;
   const firstTryDuels = duels.reduce((n, d) => n + (d.firstTryCorrect || 0), 0);
   const asked = duels.reduce((n, d) => n + (d.seen?.length || 0), 0);
@@ -17,7 +19,8 @@ export function computeResult(game) {
     firstTryCorrect: firstTryPuzzles + firstTryDuels,
     totalQuestions: puzzles.filter(([, p]) => p.done).length + asked,
     hintsUsed: puzzles.reduce((n, [, p]) => n + (p.hints || 0), 0),
-    playSeconds: Math.round(s.playSeconds),
+    playSeconds: Math.round(s.playSeconds - (s.roundStartSeconds ?? 0)),
+    round,
     wrongPuzzles: puzzles.filter(([, p]) => (p.tries || 0) >= 2).map(([id]) => id),
     finishedAt: s.finishedAt
   };
