@@ -12,5 +12,6 @@
   "devDependencies": {
     "galmuri": "^2.40.3",
     "vite": "^8.4.4"
-  }
+  },
+  "license": "(MIT AND CC-BY-NC-SA-4.0)"
 }
