@@ -82,9 +82,10 @@ export function showStart(overlay, data) {
 
   // 마지막으로 한 학생 정보를 미리 채운다.
   const last = lastPlayer();
-  if (last) {
-    // 다른 링크로 했던 반이 지금 목록에 없으면 첫 반을 그대로 둔다(빈 반으로 저장되는 것을 막음).
-    if (data.config.classes.some((c) => c.code === last.class)) classSelect.value = last.class;
+  // 다른 링크로 했던 반이 지금 목록에 없으면 번호·별명도 채우지 않는다.
+  // 다른 학생의 번호로 엉뚱한 반 저장을 이어하거나 덮어쓰지 않게 하려는 것이다.
+  if (last && data.config.classes.some((c) => c.code === last.class)) {
+    classSelect.value = last.class;
     numberInput.value = last.number;
     // 뽑기 모드에서는 목록에서 뽑은 별명만 다시 쓴다(예전에 직접 쓴 별명은 새로 뽑음).
     if (!random || isFromParts(last.nickname)) nickInput.value = last.nickname;

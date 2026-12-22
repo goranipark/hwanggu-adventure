@@ -14,6 +14,8 @@ import {
 } from '../engine/settings.js';
 
 const DRAFT_KEY = 'hwanggu:teacher:draft';
+// 기억해 둔 값의 판. 공용 버전(2판) 전에 기억한 값은 학교 줄임말을 비운다(예전 기본값 hjes가 되살아나지 않게).
+const DRAFT_VERSION = 2;
 const REGIONS = [
   ['sky', '천문대'],
   ['stream', '개울'],
@@ -177,10 +179,13 @@ function drawLines(cfg) {
   for (const [key] of REGIONS) said('hwanggu', fillNames(dialogue.final.placeOrb, { orb: names[`${key}Orb`] }));
 }
 
-const prefixOk = (s) => /^[a-z0-9]{2,8}$/.test(s.classes.prefix);
+// 링크 없이 열 때 쓰는 반 코드의 줄임말(지금은 class). 같은 크롬북에서 저장이 겹치니 쓰지 못하게 한다.
+const DEFAULT_PREFIX = (config.classes[0]?.code ?? '').match(/^([a-z]+)/)?.[1] ?? '';
+const prefixOk = (s) => /^[a-z0-9]{2,8}$/.test(s.classes.prefix) && s.classes.prefix !== DEFAULT_PREFIX;
 
 function check(s, warns) {
-  if (!prefixOk(s)) warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
+  if (DEFAULT_PREFIX && s.classes.prefix === DEFAULT_PREFIX) warns.push(`「${DEFAULT_PREFIX}」는 링크 없이 열 때 쓰는 반 코드라 쓸 수 없어요. 학교 이름으로 적어 주세요.`);
+  else if (!prefixOk(s)) warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
   s.nickname.parts.forEach((list, i) => {
     const title = ['하는 일', '모습', '동물'][i];
     const long = list.filter((w) => w.replace(/ /g, '').length > LIMITS.word);
@@ -209,13 +214,14 @@ async function update() {
   $('warn').replaceChildren(...warns.map((w) => el('li', null, w)));
 
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(s));
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...s, v: DRAFT_VERSION }));
   } catch {
     // 기억해 두지 못해도 링크는 만들어진다.
   }
 
   // 학교 줄임말이 없으면 링크를 만들지 않는다.
   $('copy').disabled = !ready;
+  $('download').disabled = !ready;
   if (!ready) {
     $('link').value = '';
     $('open').removeAttribute('href');
@@ -255,6 +261,7 @@ $('copy').addEventListener('click', async () => {
 });
 
 $('download').addEventListener('click', () => {
+  if (!prefixOk(current.settings)) return;
   const blob = new Blob([JSON.stringify(current.config, null, 2) + '\n'], { type: 'application/json' });
   const a = el('a');
   a.href = URL.createObjectURL(blob);
@@ -299,6 +306,8 @@ buildFields();
 let draft = null;
 try {
   draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+  if (draft && draft.v !== DRAFT_VERSION) draft.classes = { ...draft.classes, prefix: '' };
+  if (draft) delete draft.v;
 } catch {
   draft = null;
 }
