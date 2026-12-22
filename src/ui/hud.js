@@ -98,10 +98,11 @@ export class Hud {
 
   // UI 그림 4장이 모두 있으면 나무 계기판 모양으로 바꾼다. 하나라도 없으면 원래 남색·금색 UI.
   loadTheme() {
-    const base = import.meta.env.BASE_URL;
     preloadImages(UI_IMAGES).then(() => {
       if (!UI_IMAGES.every((p) => getImage(p))) return;
-      this.root.style.setProperty('--slot-img', `url(${base}assets/ui/ui_slot.png)`);
+      // 빌드된 CSS의 위치와 무관하게 이미 불러온 주머니 그림의 주소를 쓴다.
+      const slot = getImage('assets/ui/ui_slot.png');
+      this.root.style.setProperty('--slot-img', `url("${slot.src}")`);
       this.root.classList.add('themed');
       this.corner.classList.add('themed');
       this.root.parentElement?.classList.add('ui-wood');

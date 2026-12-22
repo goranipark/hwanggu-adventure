@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SONGS } from '../src/systems/sound.js';
+import { RANI_GAP, SCENE_W } from '../src/engine/scene.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DATA_DIR = path.join(ROOT, 'public', 'data');
@@ -91,6 +92,19 @@ const rbIds = new Set(rebuttals.rebuttals.map((r) => r.id));
 const dlgIds = new Set(dialogue.npcs.map((d) => d.id));
 const charIds = new Set(Object.keys(config.characters));
 
+// 서 있는 캐릭터가 물건을 가리지 않도록 모든 입구에서 검사한다.
+function idleSize(id) {
+  const file = path.join(ASSETS_DIR, 'ch', `ch_${id}_idle.png`);
+  const size = fs.existsSync(file) && pngSize(file);
+  if (!size) fail(`기본 그림 크기 확인 불가: ${id}`);
+  return size;
+}
+const heroSize = idleSize('hwanggu');
+const raniSize = idleSize('rani');
+function standingRect(x, y, [w, h]) {
+  return [Math.round(x - w / 2), y - h - 1, w, h + 1];
+}
+
 for (const sc of scenes.scenes) {
   const hs = sc.hotspots || [];
   for (const h of hs) {
@@ -106,6 +120,13 @@ for (const sc of scenes.scenes) {
     if (!sceneIds.has(from)) fail(`없는 spawn 출발 장면: ${sc.id}.${k}`);
   }
   for (const [si, slot] of (sc.itemSlots || []).entries()) {
+    for (const [entrance, [x, y]] of Object.entries(sc.spawn ?? {})) {
+      const rx = x + (x > SCENE_W / 2 ? RANI_GAP : -RANI_GAP);
+      if ((heroSize && overlaps(slot, standingRect(x, y, heroSize))) ||
+          (raniSize && overlaps(slot, standingRect(rx, y, raniSize)))) {
+        fail(`캐릭터가 물건을 가림: ${sc.id}.itemSlots[${si}] (${entrance})`);
+      }
+    }
     for (const h of hs) {
       if (overlaps(slot, h.rect)) fail(`물건 자리 겹침: ${sc.id}.itemSlots[${si}] ↔ ${h.type}:${h.id}`);
     }

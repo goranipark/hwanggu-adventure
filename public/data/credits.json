@@ -18,7 +18,7 @@
     },
     {
       "what": "그림",
-      "author": "Google Gemini 이미지 생성으로 만들고 직접 보정"
+      "author": "배경·인물·화면 장식은 Google Gemini, 물건 12종은 OpenAI로 생성한 뒤 픽셀 보정"
     },
     {
       "what": "소리",

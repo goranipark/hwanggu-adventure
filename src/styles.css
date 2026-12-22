@@ -435,6 +435,13 @@ body {
   image-rendering: pixelated;
 }
 
+/* 바느질 테두리는 남기고 16픽셀 그림을 정수배로 확대한다. */
+.hud.themed .item-icon img {
+  width: min(80%, calc((var(--s) + 1) * 16px));
+  height: auto;
+  filter: drop-shadow(0 calc(var(--s) * 1px) 0 #53322566);
+}
+
 .item-fallback {
   display: flex;
   width: 80%;
