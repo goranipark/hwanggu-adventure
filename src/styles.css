@@ -416,6 +416,11 @@ body {
   outline-offset: -2px;
 }
 
+.inv-item:focus-visible {
+  outline: 3px dashed white;
+  outline-offset: 2px;
+}
+
 .item-icon {
   display: flex;
   width: 100%;
@@ -543,11 +548,33 @@ body {
 }
 
 .start-message {
+  max-width: min(94vw, 28em);
+  word-break: keep-all;
   min-height: 1.3em;
   margin: 0;
   text-align: center;
   color: #e0524a;
   text-shadow: var(--outline);
+}
+
+.save-notice {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 80%;
+  z-index: 6;
+  background: #401b21;
+  color: #ffe08a;
+  padding: 3px 6px;
+  font-size: clamp(11px, calc(var(--s) * 5px), 22px);
+  pointer-events: none;
+}
+
+/* 저장 안내가 퍼즐 지문을 가리지 않도록 창 아래 빈 띠에 놓는다. */
+.puzzle:not([hidden]) ~ .save-notice {
+  top: calc(var(--s) * 132px);
+  line-height: 1.2;
+  padding-block: 1px;
 }
 
 /* ===== 퍼즐 창 ===== */
@@ -1097,10 +1124,11 @@ body {
 
 /* 별명 뽑기: 별명 칸을 넓히고 옆에 「다시 뽑기」 */
 .field.nick-random {
-  grid-template-columns: 6em 14em auto;
+  grid-template-columns: 6em 15em auto;
 }
 
 .field.nick-random input {
+  min-width: 0;
   font-size: 18px;
   cursor: default;
 }

@@ -56,8 +56,6 @@ export async function runFinal(game) {
   await dlg.say(fin.clear);
   dlg.close();
 
-  game.state.finishedAt = new Date().toISOString();
-  game.state.result = computeResult(game);
   game.save();
   await game.ending.showRecord();
 }

@@ -3,7 +3,8 @@
 //  - random: 「하는 일 + 모습 + 동물」 낱말을 하나씩 뽑아 붙인다(직접 쓸 수 없음, 다시 뽑기는 제한 없음).
 //  - free: 학생이 직접 쓴다(8자 이내).
 import { el, place } from '../engine/screen.js';
-import { loadSave, lastPlayer } from '../systems/save.js';
+import { readSave, lastPlayer } from '../systems/save.js';
+import { LIMITS } from '../engine/settings.js';
 
 // 낱말 묶음에서 하나씩 골라 띄어 붙인다. 글자 수를 넘으면 다시 고른다.
 export function randomNickname(parts, maxLength) {
@@ -12,14 +13,15 @@ export function randomNickname(parts, maxLength) {
     const name = parts.map(pick).join(' ');
     if (name.length <= maxLength) return name;
   }
-  return parts.map((list) => list[0]).join(' ');
+  return parts.map((list) => list.reduce((a, b) => a.length <= b.length ? a : b)).join(' ').slice(0, maxLength);
 }
 
 export function showStart(overlay, data) {
   const ui = data.dialogue.ui;
   const nickCfg = data.config.nickname ?? { mode: 'free' };
   const random = nickCfg.mode === 'random' && Array.isArray(nickCfg.parts) && nickCfg.parts.length > 0;
-  const maxLength = random ? nickCfg.maxLength ?? 16 : 8;
+  // 예전 설정 파일(16자)도 5글자 낱말 세 개와 공백 두 개를 허용한다.
+  const maxLength = random ? Math.max(nickCfg.maxLength ?? 0, 3 * LIMITS.word + 2) : 8;
   const root = el('div', 'start');
   place(root, [0, 0, 320, 180]);
 
@@ -47,7 +49,8 @@ export function showStart(overlay, data) {
     rerollBtn.addEventListener('click', () => {
       nickInput.value = randomNickname(nickCfg.parts, maxLength);
       showingSavedNick = false;
-      message.textContent = '';
+      continueBtn.dataset.confirm = '';
+      message.textContent = existing().failed ? ui.readFailed : '';
     });
   }
 
@@ -71,6 +74,7 @@ export function showStart(overlay, data) {
   newBtn.type = 'button';
   buttons.append(continueBtn, newBtn);
   const message = el('p', 'start-message');
+  message.setAttribute('role', 'status');
 
   form.append(
     field(ui.classLabel, classSelect),
@@ -86,8 +90,11 @@ export function showStart(overlay, data) {
   const last = lastPlayer();
   // 다른 링크로 했던 반이 지금 목록에 없으면 번호·별명도 채우지 않는다.
   // 다른 학생의 번호로 엉뚱한 반 저장을 이어하거나 덮어쓰지 않게 하려는 것이다.
-  if (last && data.config.classes.some((c) => c.code === last.class)) {
-    classSelect.value = last.class;
+  const lastClass = last && data.config.classes.find(({ code }) =>
+    code === last.class || (code.replaceAll('-', '') === last.class && readSave(code, last.number).ambiguous === false)
+  );
+  if (lastClass) {
+    classSelect.value = lastClass.code;
     numberInput.value = last.number;
     // 뽑기 모드에서는 목록에서 뽑은 별명만 다시 쓴다(예전에 직접 쓴 별명은 새로 뽑음).
     if (!random || isFromParts(last.nickname)) nickInput.value = last.nickname;
@@ -105,13 +112,13 @@ export function showStart(overlay, data) {
   });
   const existing = () => {
     const p = current();
-    return p.number ? loadSave(p.class, p.number) : null;
+    return p.number ? readSave(p.class, p.number) : {};
   };
   const refresh = () => {
     // 이미 시작한 반·번호면 그때 뽑은 별명을 보여 주고, 새 번호로 바꾸면 새로 뽑는다.
-    const save = existing();
+    const { save, failed, ambiguous } = existing();
     if (random) {
-      if (save?.player?.nickname) {
+      if (!ambiguous && save?.player?.nickname) {
         nickInput.value = save.player.nickname;
         showingSavedNick = true;
       } else if (showingSavedNick) {
@@ -120,9 +127,10 @@ export function showStart(overlay, data) {
       }
     }
     continueBtn.disabled = !save;
+    continueBtn.dataset.confirm = '';
     newBtn.dataset.confirm = '';
     newBtn.textContent = ui.newGame;
-    message.textContent = '';
+    message.textContent = failed ? ui.readFailed : '';
   };
   classSelect.addEventListener('change', refresh);
   numberInput.addEventListener('input', refresh);
@@ -136,8 +144,17 @@ export function showStart(overlay, data) {
       return ok ? p : null;
     };
     continueBtn.addEventListener('click', () => {
-      const save = existing();
-      if (!save) return;
+      const { save, ambiguous } = existing();
+      if (!save) return refresh();
+      if (ambiguous && !continueBtn.dataset.confirm) {
+        newBtn.dataset.confirm = '';
+        newBtn.textContent = ui.newGame;
+        nickInput.value = save.player.nickname;
+        showingSavedNick = true;
+        continueBtn.dataset.confirm = 'yes';
+        message.textContent = ui.confirmLegacy;
+        return;
+      }
       root.remove();
       resolve({ player: save.player, save });
     });
@@ -145,13 +162,16 @@ export function showStart(overlay, data) {
       const p = valid();
       if (!p) return;
       // 이미 저장된 기록이 있으면 한 번 더 눌러야 처음부터 시작한다.
-      if (existing() && !newBtn.dataset.confirm) {
+      const { save, failed } = existing();
+      if ((save || failed) && !newBtn.dataset.confirm) {
+        continueBtn.dataset.confirm = '';
+        message.textContent = failed ? ui.readFailed : '';
         newBtn.dataset.confirm = 'yes';
         newBtn.textContent = ui.confirmRestart;
         return;
       }
       root.remove();
-      resolve({ player: p, save: null });
+      resolve({ player: p, save: null, skipSave: failed });
     });
     form.addEventListener('submit', (e) => e.preventDefault());
   });

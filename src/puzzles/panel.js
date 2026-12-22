@@ -64,10 +64,10 @@ export class PuzzlePanel {
     const ui = this.game.data.dialogue.ui;
     const v = this.version;
     this.root.replaceChildren();
-    this.busy = false;
 
     const prompt = el('div', 'puzzle-prompt', v.prompt);
     const body = el('div', 'puzzle-body');
+    this.body = body;
     const footer = el('div', 'puzzle-footer');
     this.message = el('div', 'puzzle-message');
     const closeBtn = el('button', 'ui-btn puzzle-btn', ui.puzzleClose);
@@ -77,6 +77,7 @@ export class PuzzlePanel {
       this.close(false);
     });
     this.closeBtn = closeBtn;
+    this.setBusy(false);
 
     const make = PUZZLE_TYPES[v.type];
     if (!make) {
@@ -104,6 +105,8 @@ export class PuzzlePanel {
 
   setBusy(on) {
     this.busy = on;
+    this.body.inert = on;
+    this.game.hud.raniBtn.disabled = on;
     if (this.closeBtn) this.closeBtn.disabled = on;
     if (this.checkBtn) this.checkBtn.disabled = on;
   }
@@ -164,7 +167,7 @@ export class PuzzlePanel {
 
   // 라니 힌트 1단계: 개념 한 줄 (힌트 수에 기록)
   async hint() {
-    if (this.game.dialogue.active) return;
+    if (this.busy || this.game.dialogue.active) return;
     this.rec.hints += 1;
     this.game.save();
     await this.game.dialogue.say(raniLines(this.version.hint));
@@ -182,13 +185,14 @@ export class PuzzlePanel {
 
   close(ok) {
     this.runId = (this.runId ?? 0) + 1;
-    this.busy = false;
+    this.setBusy(false);
     this.closeBtn = null;
     this.checkBtn = null;
     clearTimeout(this.sniffTimer);
     this.root.classList.remove('sniff');
     this.renderer?.destroy?.();
     this.renderer = null;
+    this.body = null;
     this.root.hidden = true;
     this.root.replaceChildren();
     this.game.mode = 'idle';

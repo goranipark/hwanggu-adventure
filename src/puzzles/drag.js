@@ -33,7 +33,7 @@ export function makeMovable(card, { onTap, onDrop }) {
       card.removeEventListener('pointermove', move);
       card.removeEventListener('pointerup', up);
       card.removeEventListener('pointercancel', up);
-      if (ev.type === 'pointercancel') {
+      if (ev.type === 'pointercancel' || card.closest('[inert]')) {
         ghost?.remove();
         return;
       }

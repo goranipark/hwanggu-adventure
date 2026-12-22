@@ -7,10 +7,11 @@ import {
   LIMITS,
   SETTINGS_PARAM,
   applySettings,
-  buildClasses,
   cleanPrefix,
   decodeSettings,
-  encodeSettings
+  encodeSettings,
+  validClassCount,
+  validHintCount
 } from '../engine/settings.js';
 
 const DRAFT_KEY = 'hwanggu:teacher:draft';
@@ -49,13 +50,13 @@ const mapScene = scenes.scenes.find((s) => s.id === scenes.start) ?? scenes.scen
 // ----- 처음 값 (지금 config.json) -----
 
 function defaultSettings() {
-  const m = (config.classes[0]?.code ?? '').match(/^([a-z0-9]*?)(\d)(\d+)$/);
+  const m = (config.classes[0]?.code ?? '').match(/([1-6])-?1$/);
   return {
     title: config.title,
     names: { ...config.names },
     characters: { ...config.characters },
     // 학교 줄임말은 비워 둔다. 선생님이 직접 적어야 다른 학교와 반 코드가 섞이지 않는다.
-    classes: { prefix: '', grade: m ? Number(m[2]) : 4, count: config.classes.length || 1 },
+    classes: { prefix: '', grade: m ? Number(m[1]) : 4, count: config.classes.length || 1 },
     nickname: { parts: config.nickname.parts.map((l) => [...l]) },
     options: {
       sfx: config.options.sfx,
@@ -180,7 +181,7 @@ function drawLines(cfg) {
 }
 
 // 링크 없이 열 때 쓰는 반 코드의 줄임말(지금은 class). 같은 크롬북에서 저장이 겹치니 쓰지 못하게 한다.
-const DEFAULT_PREFIX = (config.classes[0]?.code ?? '').match(/^([a-z]+)/)?.[1] ?? '';
+const DEFAULT_PREFIX = (config.classes[0]?.code ?? '').replace(/-?[1-6]-?1$/, '');
 const prefixOk = (raw) => {
   const p = String(raw ?? '').trim();
   return /^[a-z0-9]{2,8}$/.test(p) && p !== DEFAULT_PREFIX;
@@ -193,10 +194,10 @@ function check(s, warns, rawPrefix, rawCount, rawHint) {
   } else if (!prefixOk(trimmedPrefix)) {
     warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
   }
-  if (!Number.isInteger(rawCount) || rawCount < 1 || rawCount > LIMITS.maxClasses) {
+  if (!validClassCount(rawCount)) {
     warns.push(`반 수는 1~${LIMITS.maxClasses} 사이의 정수로 적어 주세요.`);
   }
-  if (!Number.isInteger(rawHint) || rawHint < 1 || rawHint > 5) {
+  if (!validHintCount(rawHint)) {
     warns.push('라니 설명 횟수는 1~5 사이의 정수로 적어 주세요.');
   }
   s.nickname.parts.forEach((list, i) => {
@@ -216,8 +217,19 @@ function check(s, warns, rawPrefix, rawCount, rawHint) {
 
 let current = null;
 let updateSeq = 0;
+function clearOutput() {
+  updateSeq++;
+  current = null;
+  $('copy').disabled = true;
+  $('download').disabled = true;
+  $('link').value = '';
+  $('open').removeAttribute('href');
+  $('status').textContent = '설정을 확인하고 있어요.';
+}
+
 async function update() {
-  const seq = ++updateSeq;
+  clearOutput();
+  const seq = updateSeq;
   const rawPrefix = field('prefix').value;
   const rawCount = Number(field('count').value);
   const rawHint = Number(field('hintAfterWrong').value);
@@ -225,8 +237,7 @@ async function update() {
   const warns = [];
   check(s, warns, rawPrefix, rawCount, rawHint);
   const cfg = applySettings(config, s, classNameFormat);
-  current = { settings: s, config: cfg };
-  const ready = prefixOk(rawPrefix);
+  const ready = prefixOk(rawPrefix) && validClassCount(rawCount) && validHintCount(rawHint);
   $('codes').textContent = ready ? `반 코드: ${cfg.classes.map((c) => `${c.label} ${c.code}`).join(' · ')}` : '';
   drawMap(cfg, warns);
   drawLines(cfg);
@@ -238,15 +249,12 @@ async function update() {
     // 기억해 두지 못해도 링크는 만들어진다.
   }
 
-  // 학교 줄임말이 없으면 링크를 만들지 않는다.
-  $('copy').disabled = !ready;
-  $('download').disabled = !ready;
   if (!ready) {
-    $('link').value = '';
-    $('open').removeAttribute('href');
-    $('status').textContent = '맨 위 「학교 줄임말」을 영어 소문자·숫자 2~8자로 적으면 링크가 만들어져요.';
+    $('status').textContent = warns[0];
     return;
   }
+  current = cfg;
+  $('download').disabled = false;
 
   // 별명 낱말을 그대로 두었으면 링크에 넣지 않아 링크를 짧게 한다.
   const same = JSON.stringify(s.nickname.parts) === JSON.stringify(config.nickname.parts);
@@ -255,9 +263,6 @@ async function update() {
     code = await encodeSettings(same ? { ...s, nickname: undefined } : s);
   } catch (err) {
     if (seq !== updateSeq) return;
-    $('copy').disabled = true;
-    $('link').value = '';
-    $('open').removeAttribute('href');
     $('status').textContent = err?.message ?? '링크를 만들지 못했어요.';
     return;
   }
@@ -266,6 +271,7 @@ async function update() {
   url.searchParams.set(SETTINGS_PARAM, code);
   $('link').value = url.href;
   $('open').href = url.href;
+  $('copy').disabled = false;
   $('status').textContent = `링크 길이 ${url.href.length}자`;
 }
 
@@ -290,8 +296,8 @@ $('copy').addEventListener('click', async () => {
 });
 
 $('download').addEventListener('click', () => {
-  if (!prefixOk(field('prefix').value)) return;
-  const blob = new Blob([JSON.stringify(current.config, null, 2) + '\n'], { type: 'application/json' });
+  if (!current) return;
+  const blob = new Blob([JSON.stringify(current, null, 2) + '\n'], { type: 'application/json' });
   const a = el('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'config.json';
@@ -307,7 +313,7 @@ $('load').addEventListener('click', async () => {
     fillForm(merge(defaultSettings(), s));
     $('paste').value = '';
     await update();
-    $('status').textContent = '링크의 설정을 불러왔어요.';
+    if ($('link').value) $('status').textContent = '링크의 설정을 불러왔어요.';
   } catch {
     $('status').textContent = '링크를 읽지 못했어요. 학생용 링크 전체를 붙여 넣어 주세요.';
   }
@@ -343,6 +349,7 @@ try {
 fillForm(merge(defaultSettings(), draft));
 let timer;
 form.addEventListener('input', () => {
+  clearOutput();
   clearTimeout(timer);
   timer = setTimeout(update, 150);
 });

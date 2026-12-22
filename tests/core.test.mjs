@@ -34,8 +34,8 @@ test('settings: cleanPrefix·buildClasses·applySettings 검증', () => {
   const config = readJson('config');
   assert.equal(cleanPrefix('Han-Bit 123456'), 'hanbit12');
   assert.deepEqual(buildClasses({ prefix: 'abc', grade: 4, count: 2 }, '{grade}학년 {n}반'), [
-    { code: 'abc41', label: '4학년 1반' },
-    { code: 'abc42', label: '4학년 2반' }
+    { code: 'abc-4-1', label: '4학년 1반' },
+    { code: 'abc-4-2', label: '4학년 2반' }
   ]);
   const updated = applySettings(
     config,

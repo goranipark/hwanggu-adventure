@@ -94,7 +94,7 @@ export async function useItemOn(game, h, itemId) {
   const ok = await game.runPuzzle(puzzleId);
   if (!ok) return;
   // 퍼즐을 풀면 물건은 지역 안에서 소모되어 사라진다.
-  game.solvePuzzle(puzzleId, itemId);
+  const completed = game.solvePuzzle(puzzleId, itemId);
   await dlg.say([{ speaker: d.speaker, text: d.afterSolved }]);
   // 지역의 마지막 퍼즐이면 라니가 부하가 나타난 곳을 알려준다.
   const region = game.scene.region;
@@ -102,5 +102,5 @@ export async function useItemOn(game, h, itemId) {
     await dlg.say([{ speaker: 'rani', text: game.minionLine(region) }]);
   }
   dlg.close();
-  await game.finishRoundIfDone();
+  if (completed) await game.showRoundResult();
 }

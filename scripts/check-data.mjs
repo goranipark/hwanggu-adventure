@@ -187,6 +187,7 @@ for (const p of puzzles.puzzles) {
 const PLACEHOLDER_RE = /\{(\w+)(?::[^/{}]+\/[^{}]+)?\}/g;
 const knownKeys = new Set([
   ...Object.keys(config.names),
+  'rani',
   'n', 'total', 'round', 'place', 'minion', 'item', 'orb', 'min', 'sec', 'm',
   'class', 'number', 'nickname', 'hints', 'got', 'all', 'teacher', 'grade'
 ]);

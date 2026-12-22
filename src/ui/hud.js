@@ -122,25 +122,39 @@ export class Hud {
 
   renderInventory(state) {
     this.slots.forEach((slot, i) => {
-      slot.replaceChildren();
       const itemId = state.inventory[i];
-      if (!itemId) return;
-      const btn = el('button', 'inv-item');
-      btn.type = 'button';
-      btn.dataset.item = itemId;
-      const name = this.game.itemName(itemId);
-      btn.setAttribute('aria-label', name);
-      btn.title = name;
-      btn.classList.toggle('selected', this.game.selectedItem === itemId);
-      btn.append(itemIcon(itemId, name));
-      this.bindDrag(btn, itemId);
-      slot.append(btn);
+      if (!itemId) {
+        slot.replaceChildren();
+        return;
+      }
+      // 선택이나 소리 설정만 바뀌면 같은 버튼을 유지해 키보드 초점이 사라지지 않게 한다.
+      let btn = slot.firstElementChild;
+      if (btn?.dataset.item !== itemId) {
+        btn = el('button', 'inv-item');
+        btn.type = 'button';
+        btn.dataset.item = itemId;
+        const name = this.game.itemName(itemId);
+        btn.setAttribute('aria-label', name);
+        btn.title = name;
+        btn.append(itemIcon(itemId, name));
+        this.bindDrag(btn, itemId);
+        slot.replaceChildren(btn);
+      }
+      const selected = this.game.selectedItem === itemId;
+      btn.classList.toggle('selected', selected);
+      btn.setAttribute('aria-pressed', String(selected));
     });
   }
 
   // 끌어 놓기와 눌러서 고르기를 함께 처리한다.
   bindDrag(btn, itemId) {
+    const canUse = () => this.game.mode === 'idle' && !this.game.dialogue.active;
+    btn.addEventListener('click', (e) => {
+      // 키보드와 보조 기술의 클릭. 포인터는 아래에서 끌기와 구별한다.
+      if (e.detail === 0 && canUse()) this.game.selectItem(itemId);
+    });
     btn.addEventListener('pointerdown', (e) => {
+      if (!canUse() || e.button !== 0) return;
       e.preventDefault();
       try {
         btn.setPointerCapture(e.pointerId);
@@ -165,7 +179,7 @@ export class Hud {
         btn.removeEventListener('pointerup', up);
         btn.removeEventListener('pointercancel', up);
         this.ghost.hidden = true;
-        if (ev.type === 'pointercancel') return;
+        if (ev.type === 'pointercancel' || !canUse()) return;
         if (!dragging) {
           this.game.selectItem(itemId);
           return;

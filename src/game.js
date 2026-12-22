@@ -55,6 +55,10 @@ export class Game {
     this.hud.raniBtn.addEventListener('click', () => this.onRani());
     this.notebook = new Notebook(screen.overlay, this);
     this.ending = new Ending(screen.overlay, this);
+    this.saveNotice = el('div', 'save-notice');
+    this.saveNotice.setAttribute('role', 'status');
+    this.saveNotice.hidden = true;
+    screen.overlay.append(this.saveNotice);
     this.hud.notebookBtn.addEventListener('click', () => this.onNotebook());
     // 결투 점수판 (결투 중에만 보임)
     this.scoreBox = el('div', 'duel-score');
@@ -98,11 +102,15 @@ export class Game {
     let progress = [0, 0];
     let loaded = false;
     const loading = preloadImages(allImagePaths(this.data), (n, total) => (progress = [n, total])).then(() => (loaded = true));
-    const { player, save } = await showStart(this.screen.overlay, this.data);
+    const { player, save, skipSave } = await showStart(this.screen.overlay, this.data);
+    this.skipSave = skipSave;
     if (!loaded) await this.waitForImages(loading, () => progress);
     this.state = save ?? newState(player, this.data, placeItems(this.data));
     this.state.duels ??= {};
     this.state.round ??= 1;
+    const recovered = this.completeRound();
+    // 대장 승리 직후 연출을 기다리다 끊겼으면 맑은 연못에서 이어 간다.
+    if (this.state.finishedAt && this.state.scene === 'pond_1') this.state.scene = 'pond_2';
     // 시험용 지름길(?orbs=)은 개발 서버에서만 작동한다.
     if (import.meta.env.DEV) applyDevOrbs(this.state);
     if (!this.scenes.has(this.state.scene)) this.state.scene = this.data.scenes.start || 'map';
@@ -113,6 +121,7 @@ export class Game {
     this.refreshHud();
     this.save();
 
+    if (recovered) await this.ending.showRecord();
     if (!this.state.openingSeen) {
       // 오프닝: 흐린 연못에서 잉어 할머니가 이야기하고 매연대장이 잠깐 나타난다.
       const openingScene = this.data.scenes.opening;
@@ -144,7 +153,14 @@ export class Game {
   }
 
   save() {
-    if (this.state.player) writeSave(this.state);
+    if (!this.state.player) return;
+    // 읽기 실패 뒤 시작한 임시 게임은 기존 기록을 덮어쓰지 않는다.
+    const status = this.skipSave ? 'failed' : writeSave(this.state);
+    if (this.saveStatus === status) return;
+    this.saveStatus = status;
+    const ui = this.data.dialogue.ui;
+    this.saveNotice.hidden = status === 'saved';
+    this.saveNotice.textContent = { failed: ui.saveFailed, savedWithoutLast: ui.lastFailed }[status] ?? '';
   }
 
   refreshHud() {
@@ -182,7 +198,24 @@ export class Game {
     if (this.selectedItem === itemId) this.selectedItem = null;
     this.rebuildHotspots(); // 마지막 퍼즐이면 부하가 나타난다
     this.refreshHud();
+    const completed = this.completeRound();
     this.save();
+    return completed;
+  }
+
+  // 정답·승리와 함께 기록을 확정한다. 대사 도중 끊긴 옛 저장에도 같은 규칙을 적용한다.
+  completeRound() {
+    const s = this.state;
+    if (s.result) return false;
+    if ((s.round ?? 1) === 1) {
+      if (!s.duels?.boss?.won) return false;
+      s.finishedAt ??= new Date().toISOString();
+    } else {
+      if (!this.data.puzzles.puzzles.every((p) => this.isSolved(p.id))) return false;
+      s.roundFinishedAt ??= new Date().toISOString();
+    }
+    s.result = computeResult(this);
+    return true;
   }
 
   // 한 번 더 도전: 엔딩 뒤에 퍼즐 12개를 아직 안 본 다른 버전으로 다시 푼다.
@@ -213,8 +246,8 @@ export class Game {
     s.roundFinishedAt = null;
     s.result = null;
     this.selectItem(null);
-    this.save();
     this.enterScene('map', null);
+    this.save();
     this.refreshHud();
     const ui = this.data.dialogue.ui;
     await this.dialogue.say([{ speaker: 'rani', text: fillNames(ui.againStart, { round: s.round }) }]);
@@ -222,13 +255,8 @@ export class Game {
   }
 
   // 한 번 더 도전에서 퍼즐을 모두 풀면 그 판의 기록을 보여 준다.
-  async finishRoundIfDone() {
+  async showRoundResult() {
     const s = this.state;
-    if ((s.round ?? 1) < 2 || s.result) return;
-    if (!this.data.puzzles.puzzles.every((p) => this.isSolved(p.id))) return;
-    s.roundFinishedAt = new Date().toISOString();
-    s.result = computeResult(this);
-    this.save();
     const ui = this.data.dialogue.ui;
     await this.dialogue.say([{ speaker: 'rani', text: fillNames(ui.againDone, { round: s.round }) }]);
     this.dialogue.close();

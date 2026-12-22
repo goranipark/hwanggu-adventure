@@ -24,7 +24,7 @@ export async function loadAll() {
     throw new Error(data.dialogue.ui.badSettingsLink);
   }
   if (link) data.config = applySettings(data.config, link, data.dialogue.ui.classNameFormat);
-  const names = data.config.names;
+  const names = { ...data.config.names, rani: data.config.characters.rani };
   for (const name of FILES) data[name] = fillDeep(data[name], names);
   return data;
 }

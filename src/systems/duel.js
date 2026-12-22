@@ -91,13 +91,15 @@ export async function runDuel(game, kind) {
       if (ok) score.win += 1;
       else score.lose += 1;
       game.duelHit(ok);
+      if (score.win >= needWins) {
+        record.won = true;
+        if (kind === 'boss') game.completeRound();
+      }
       game.save();
       await say(speaker, [pick(ok ? lines.hit : lines.miss)]);
     }
 
     if (score.win >= needWins) {
-      record.won = true;
-      game.save();
       sound.sfx('win');
       await say(speaker, lines.win);
       dlg.close();

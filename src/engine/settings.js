@@ -28,13 +28,13 @@ function cleanText(value, max) {
     .slice(0, max);
 }
 
-// 반 목록 만들기: 학교 줄임말 + 학년 + 반 번호 (예: hanbit41). 반 이름 모양은 dialogue.json ui.classNameFormat
+// 줄임말 끝에 숫자가 있어도 학년·반 경계가 분명하도록 구분한다.
 export function buildClasses({ prefix, grade, count }, format = '{grade}-{n}') {
   const p = cleanPrefix(prefix);
   const g = clampInt(grade, 1, 6, 4);
   const n = clampInt(count, 1, LIMITS.maxClasses, 1);
   return Array.from({ length: n }, (_, i) => ({
-    code: `${p}${g}${i + 1}`,
+    code: `${p}-${g}-${i + 1}`,
     label: format.replace('{grade}', g).replace('{n}', i + 1)
   }));
 }
@@ -44,6 +44,14 @@ export function cleanPrefix(prefix) {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
     .slice(0, LIMITS.prefix);
+}
+
+export function validClassCount(n) {
+  return Number.isInteger(n) && n >= 1 && n <= LIMITS.maxClasses;
+}
+
+export function validHintCount(n) {
+  return Number.isInteger(n) && n >= 1 && n <= 5;
 }
 
 function clampInt(value, min, max, fallback) {
