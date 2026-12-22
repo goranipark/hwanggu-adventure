@@ -706,11 +706,10 @@
     }
   },
   "final": {
-    "placeOrb": "{orb:을/를} 연못에 놓았다!",
     "beforeDuel": [
       {
         "speaker": "carp",
-        "text": "구슬이 다 모였구나! 이제 연못에 하나씩 놓아 주렴."
+        "text": "구슬이 다 모였구나! 배운 과학으로 구슬을 깨워 연못에 놓아 주렴."
       }
     ],
     "smogAppear": [

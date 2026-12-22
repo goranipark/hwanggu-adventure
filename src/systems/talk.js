@@ -2,6 +2,23 @@
 // 선택지 action: puzzle(고민 듣기) · teach(과학 질문 → 받아칠 말 배우기) · joke(엉뚱한 농담) · end(그만 이야기하기)
 import { fillNames } from '../engine/names.js';
 import { runFinal } from './final.js';
+import { missionDone, missionReminder } from './missions.js';
+
+async function regionalProgress(game, speaker, offer) {
+  const region = game.scene.region;
+  const def = game.data.missions[region];
+  const dlg = game.dialogue;
+  if (offer && def.host === speaker && !missionDone(game, region)) {
+    if (!game.state.missions?.[region]) await dlg.say([{ speaker, text: def.intro }]);
+    dlg.close();
+    await game.mission.open(region);
+  }
+  if (game.regionPuzzlesDone(region) && !game.state.orbs.includes(region)) {
+    const text = missionDone(game, region) ? game.minionLine(region) : missionReminder(game, region);
+    await dlg.say([{ speaker: 'rani', text }]);
+  }
+  dlg.close();
+}
 
 function findDialogue(game, h) {
   const d = game.data.dialogue.npcs.find((x) => x.id === h.dialogue);
@@ -27,7 +44,13 @@ export async function talkTo(game, h) {
     const options = d.choices
       .filter((c) => !(c.action === 'puzzle' && solved()))
       .map((c) => ({ label: c.label, value: c }));
+    const region = game.scene.region;
+    if (solved() && game.data.missions[region]?.host === speaker && !missionDone(game, region)) {
+      options.unshift({ label: game.data.missions.ui.resume, value: { action: 'mission' } });
+    }
     const choice = await dlg.choose(options);
+
+    if (choice.action === 'mission') return regionalProgress(game, speaker, true);
 
     if (choice.action === 'end') break;
 
@@ -49,6 +72,11 @@ export async function talkTo(game, h) {
 
     if (choice.action === 'joke') {
       await dlg.say(choice.lines.map((text) => ({ speaker, text })));
+      const jokes = (game.state.jokes ??= []);
+      if (!jokes.includes(d.id)) {
+        jokes.push(d.id);
+        game.save();
+      }
     }
 
     // 잉어 할머니: 구슬 4개가 모이면 최종장
@@ -96,11 +124,6 @@ export async function useItemOn(game, h, itemId) {
   // 퍼즐을 풀면 물건은 지역 안에서 소모되어 사라진다.
   const completed = game.solvePuzzle(puzzleId, itemId);
   await dlg.say([{ speaker: d.speaker, text: d.afterSolved }]);
-  // 지역의 마지막 퍼즐이면 라니가 부하가 나타난 곳을 알려준다.
-  const region = game.scene.region;
-  if (game.regionPuzzlesDone(region) && !game.state.orbs.includes(region)) {
-    await dlg.say([{ speaker: 'rani', text: game.minionLine(region) }]);
-  }
-  dlg.close();
+  await regionalProgress(game, d.speaker, !game.state.orbs.includes(game.scene.region));
   if (completed) await game.showRoundResult();
 }

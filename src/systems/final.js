@@ -1,5 +1,5 @@
 // 최종장: 구슬 놓기 → 매연대장 등장 → 대장 결투 → 연못이 맑아짐 → 엔딩 기록
-import { fillNames } from '../engine/names.js';
+import { missionDone } from './missions.js';
 import { runDuel } from './duel.js';
 
 // 엔딩에 보여주고 나중에 리더보드로 보낼 기록 (03_data.md의 리더보드 기록 항목)
@@ -29,13 +29,11 @@ export function computeResult(game) {
 export async function runFinal(game) {
   const dlg = game.dialogue;
   const fin = game.data.dialogue.final;
-  const names = game.data.config.names;
-
-  await dlg.say(fin.beforeDuel);
-  // 구슬을 하나씩 연못에 놓는다: 놓을 때마다 화면이 한 번 환해진다.
-  for (const region of game.data.config.regionOrder) {
-    game.flashT0 = game.time;
-    await dlg.say([{ speaker: 'hwanggu', text: fillNames(fin.placeOrb, { orb: names[`${region}Orb`] }) }]);
+  if (!missionDone(game, 'pond')) {
+    await dlg.say(fin.beforeDuel);
+    dlg.close();
+    const purified = await game.mission.open('pond');
+    if (!purified) return;
   }
 
   game.setCameo('smog');

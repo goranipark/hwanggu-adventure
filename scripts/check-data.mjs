@@ -29,6 +29,7 @@ const scenes = readJson('scenes');
 const puzzles = readJson('puzzles');
 const rebuttals = readJson('rebuttals');
 const dialogue = readJson('dialogue');
+const missions = readJson('missions');
 const credits = readJson('credits');
 
 // 1. 그림 파일 누락·미사용 및 크기 검사
@@ -204,13 +205,39 @@ for (const p of puzzles.puzzles) {
   }
 }
 
+// 특별 임무는 진행에 꼭 필요하므로 담당 주민과 정답을 실제로 고를 수 있는지 검사한다.
+for (const key of [...config.regionOrder, 'pond']) {
+  const def = missions[key];
+  if (!def?.steps?.length) {
+    fail(`특별 임무 누락: ${key}`);
+    continue;
+  }
+  const host = scenes.scenes.filter((s) => s.region === key)
+    .flatMap((s) => s.hotspots ?? []).find((h) => h.id === def.host);
+  const npc = dialogue.npcs.find((d) => d.id === host?.dialogue);
+  if (!npc || !npc.choices.some((c) => c.action === (key === 'pond' ? 'final' : 'puzzle'))) {
+    fail(`특별 임무 담당 주민 확인: ${key}.${def.host}`);
+  }
+  for (const [i, step] of def.steps.entries()) {
+    const valid = (list, index) => Number.isInteger(index) && Boolean(list?.[index]);
+    if (key === 'stream' && (!valid(def.nodes, step.from) || !valid(def.nodes, step.to) || step.from === step.to)) {
+      fail(`먹이 그물 연결 오류: ${i}`);
+    }
+    if (key === 'lab' && (!valid(def.water, step.water) || !valid(def.sizes, step.size))) fail(`풍선 실험 조건 오류: ${i}`);
+    if (key === 'farm' && !valid(step.reasons, step.reason)) fail(`농장 대책 이유 오류: ${i}`);
+    if (['pond', 'lab', 'farm'].includes(key) && !valid(step.choices, step.answer)) fail(`특별 임무 보기 오류: ${key}.${i}`);
+  }
+}
+if (missions.sky?.steps?.map((s) => s.orbit).sort().join() !== '1,2,3,4,5,6,7,8') fail('행성 궤도 번호 오류');
+if (missions.pond?.steps?.map((s) => s.id).sort().join() !== [...config.regionOrder].sort().join()) fail('정화 구슬 누락 또는 중복');
+
 // 4. 이름 자리 표시 검사
 const PLACEHOLDER_RE = /\{(\w+)(?::[^/{}]+\/[^{}]+)?\}/g;
 const knownKeys = new Set([
   ...Object.keys(config.names),
   'rani',
   'n', 'total', 'round', 'place', 'minion', 'item', 'orb', 'min', 'sec', 'm',
-  'class', 'number', 'nickname', 'hints', 'got', 'all', 'teacher', 'grade'
+  'class', 'number', 'nickname', 'hints', 'got', 'all', 'teacher', 'grade', 'consumer', 'residents', 'objects'
 ]);
 function scanPlaceholders(val, where) {
   if (typeof val === 'string') {
@@ -220,7 +247,7 @@ function scanPlaceholders(val, where) {
   } else if (Array.isArray(val)) val.forEach((v, i) => scanPlaceholders(v, `${where}[${i}]`));
   else if (val && typeof val === 'object') for (const [k, v] of Object.entries(val)) scanPlaceholders(v, `${where}.${k}`);
 }
-for (const [name, obj] of Object.entries({ config, scenes, puzzles, rebuttals, dialogue, credits })) {
+for (const [name, obj] of Object.entries({ config, scenes, puzzles, missions, rebuttals, dialogue, credits })) {
   scanPlaceholders(obj, name);
 }
 

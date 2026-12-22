@@ -1,8 +1,8 @@
-// public/data 안의 JSON 6개를 불러와 이름 자리 표시를 바꿔 넣는다.
+// public/data 안의 JSON을 불러와 이름 자리 표시를 바꿔 넣는다.
 import { fillDeep } from './names.js';
 import { applySettings, readLinkSettings } from './settings.js';
 
-const FILES = ['config', 'scenes', 'puzzles', 'rebuttals', 'dialogue', 'credits'];
+const FILES = ['config', 'scenes', 'puzzles', 'missions', 'rebuttals', 'dialogue', 'credits'];
 
 export async function loadAll() {
   const base = import.meta.env.BASE_URL;

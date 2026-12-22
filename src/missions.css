@@ -1,0 +1,278 @@
+/* 특별 임무는 아래의 소지품 칸까지 넓게 쓴다. */
+.mission {
+  --u: calc(var(--s) * 1px);
+  --line: max(1px, calc(var(--u) * .6));
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: calc(15 * var(--u)) 1fr calc(28 * var(--u));
+  grid-template-columns: 60% 1fr;
+  gap: calc(3 * var(--u));
+  padding: calc(4 * var(--u));
+  background: #131831;
+  border: var(--u) solid #e8c170;
+  box-shadow: inset 0 0 0 var(--u) #73482f;
+  font-size: calc(5.5 * var(--u));
+  line-height: 1.45;
+  word-break: keep-all;
+  pointer-events: auto;
+}
+.mission-head, .mission-foot {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+}
+.mission-head {
+  padding-right: calc(53 * var(--u));
+  font-size: 1.15em;
+}
+.mission-head span:first-child, .weather-label {
+  color: #251c38;
+  background: #ffcf69;
+  padding: .18em .6em;
+}
+.mission-count {
+  margin-left: auto;
+  color: #89f0db;
+}
+.mission-foot {
+  border-top: var(--line) solid #43517b;
+  padding-top: var(--u);
+}
+.mission-note {
+  color: #ffe19b;
+  flex: 1;
+}
+.mission-note.wrong { color: #ffad91; }
+.mission-host {
+  width: calc(26 * var(--u));
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.mission-guide {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+  justify-content: center;
+  background: #222c50;
+  padding: calc(4 * var(--u));
+  min-height: 0;
+  overflow: auto;
+}
+.mission-question {
+  margin: auto 0;
+  font-size: 1.14em;
+  text-wrap: pretty;
+}
+.mission-guide.success { color: #99f9de; }
+.mission-btn {
+  box-sizing: border-box;
+  display: flex;
+  gap: .3em;
+  align-items: center;
+  justify-content: center;
+  border: var(--line) solid #889bc7;
+  background: #2d406a;
+  color: #fff9e8;
+  min-height: calc(17 * var(--u));
+  padding: .3em .7em;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 var(--u) #0e112b;
+}
+.mission-guide .mission-btn { min-height: calc(19 * var(--u)); }
+.mission-foot button { min-width: calc(32 * var(--u)); }
+.mission-btn:disabled { cursor: default; }
+.mission-btn:enabled:hover, .mission-btn:focus-visible {
+  border-color: #ffdc7c;
+  background-color: #485b87;
+  outline: var(--line) solid #ffdc7c;
+}
+.mission-btn.go, .mission-btn.go:hover, .mission-btn.chosen {
+  color: #271b33;
+  background: #ffcf69;
+  border-color: #fff0b3;
+}
+.mission-board {
+  position: relative;
+  isolation: isolate;
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+}
+.mission-board > svg, .mission-board::before, .clear-water, .weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mission-board::before {
+  content: '';
+  background: #14173855;
+  z-index: -1;
+}
+
+/* 태양에서 가까운 순으로 궤도 여덟 개를 펼친 모형 */
+.mission-board.sky {
+  flex-direction: column;
+  background-position: left top;
+  justify-content: space-between;
+}
+.orbits {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  background: repeating-radial-gradient(ellipse 100% 420% at 6% 50%, transparent 0 10.9%, #b7d3ff66 11% 11.3%, transparent 11.4% 11.5%);
+}
+.orbit, .sun {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 10%;
+  color: #ffde7c;
+  padding: 0;
+  border-radius: 50%;
+}
+.orbit:nth-child(odd) { transform: translateY(-38%); }
+.orbit:nth-child(even) { transform: translateY(38%); }
+.orbit.filled, .orbit.filled:disabled {
+  height: 40%;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  text-shadow: var(--outline);
+}
+.mission .card-icon {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
+}
+.sun .card-icon { filter: drop-shadow(0 0 var(--u) #ffa322); }
+.filled .card-icon, .gem.lit::before { animation: bob 2s ease-in-out infinite alternate; }
+.planet-tray, .orb-tray {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(2 * var(--u));
+  padding: calc(3 * var(--u));
+  background: #111630ad;
+}
+.planet-tray button {
+  padding-inline: 0;
+  background-color: #263658;
+}
+.planet-tray button:disabled:not(.chosen), .orbit:disabled:not(.filled) { opacity: .56; }
+.planet-tray button.chosen { background-color: #ffcf69; }
+
+/* 먹이 그물 */
+.mission-board.stream::before { background: rgb(88 61 38 / var(--mud)); }
+.mission-board.stream > svg { filter: drop-shadow(0 1px 2px #10162d); }
+.web-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 19%;
+  height: 22%;
+  padding: 0;
+}
+.web-node.linked:not(.chosen) { background: #186153; border-color: #93eed5; }
+.stream .mission-host { position: absolute; bottom: 29%; left: 61%; height: 24%; }
+
+/* 물통과 병 */
+.mission-board.lab::before { background: #1118379e; }
+.bath {
+  width: 39%;
+  position: relative;
+  margin-bottom: 1%;
+}
+.warming { animation: inflate .85s ease-out; }
+.cooling { animation: inflate .85s ease-in reverse; }
+@keyframes inflate {
+  from { transform: translateY(41px) scale(.42); }
+  to { transform: translateY(41px) scale(1); }
+}
+
+/* 농장의 위기와 복구 */
+.heat .weather {
+  background: radial-gradient(circle at 75% 20%, #fff682 0 7%, #ffb442bf 8%, #f15c2b52 40%);
+}
+.dry .weather { background: #a65016a1; mix-blend-mode: color; }
+.rain .weather {
+  background: repeating-linear-gradient(105deg, #9ac9ff55 0 2px, transparent 2px 19px), #17376e99;
+  border-bottom: calc(23 * var(--u)) solid #578cd5aa;
+  box-sizing: border-box;
+}
+.protected .weather { opacity: .12; }
+.weather-label {
+  position: absolute;
+  left: 4%;
+  top: 6%;
+  box-shadow: 0 var(--u) #21132f;
+}
+
+/* 구슬을 놓은 만큼 맑은 연못을 겹친다. */
+.clear-water { background: var(--clean) center/cover; z-index: -1; }
+.orb-tray {
+  grid-template-columns: repeat(2, 1fr);
+  background: transparent;
+  gap: calc(6 * var(--u));
+  padding: calc(9 * var(--u));
+}
+.gem { flex-direction: column; background: #141c38d9; }
+.gem.sky { --gem: #ffc97b; }
+.gem.stream { --gem: #60f2ae; }
+.gem.lab { --gem: #6fcdff; }
+.gem.farm { --gem: #ff9277; }
+.gem::before {
+  content: '';
+  width: calc(18 * var(--u));
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 33% 27%, white 0 8%, var(--gem) 13% 46%, #26334e 82%);
+  border: var(--line) solid var(--gem);
+  border-radius: 50%;
+}
+.gem.lit {
+  background: #102e4577;
+  border-color: var(--gem);
+  text-shadow: var(--outline);
+  box-shadow: 0 0 calc(4 * var(--u)) var(--gem);
+}
+.gem.lit::before { box-shadow: 0 0 calc(5 * var(--u)) var(--gem); }
+@keyframes bob { to { translate: 0 -12%; } }
+@media (prefers-reduced-motion: reduce) {
+  .mission *, .mission *::before { animation: none !important; }
+}
+
+.ending-name, .badge-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ending-panel .puzzle-message { word-break: keep-all; text-wrap: pretty; }
+.badge-button { color: #ffdc84; }
+.notebook-region { display: flex; justify-content: space-between; flex-wrap: wrap; }
+.notebook-row.mission-entry { color: #a4e6fb; border-color: #69cce8; }
+.badge-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--s) * 2px);
+  font-size: calc(var(--s) * 4.8px);
+}
+.badge-card {
+  padding: .25em .7em;
+  background: #2b3557;
+  border-left: var(--s) solid #7586ab;
+  color: #c4d1ed;
+  word-break: keep-all;
+}
+.badge-name { color: white; font-size: 1.14em; }
+.badge-card.earned { border-color: #ffcf69; background: #224347; }
+.earned .badge-name { color: #ffdf89; }

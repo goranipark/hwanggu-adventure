@@ -1,6 +1,7 @@
 // 엔딩 기록 화면과 「만든 사람」 화면 (퍼즐 창과 같은 틀을 쓴다)
 import { el, place } from '../engine/screen.js';
 import { fillNames } from '../engine/names.js';
+import { badgeButton } from './badges.js';
 
 export class Ending {
   constructor(overlay, game) {
@@ -58,7 +59,9 @@ export class Ending {
     ];
     const table = el('div', 'puzzle-body ending-rows');
     const name = round > 1 ? fillNames(ui.endingRoundName, { nickname: state.player.nickname, round }) : state.player.nickname;
-    table.append(el('div', 'ending-name', name));
+    const player = el('div', 'ending-name', name);
+    player.append(badgeButton(this.game, this.root));
+    table.append(player);
     for (const [k, v, main] of rows) {
       const row = el('div', main ? 'ending-row main' : 'ending-row');
       row.append(el('span', null, k), el('span', 'ending-value', v));

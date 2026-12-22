@@ -1,5 +1,6 @@
 // 시작점: 글꼴과 데이터를 불러온 뒤 화면을 맞추고 게임을 시작한다.
 import './styles.css';
+import './missions.css';
 import { loadFonts } from './engine/fonts.js';
 import { loadAll } from './engine/data.js';
 import { Screen } from './engine/screen.js';

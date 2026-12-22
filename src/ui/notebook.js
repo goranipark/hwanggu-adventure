@@ -1,6 +1,8 @@
 // 받아칠 말 수첩: 배운 말은 글과 가르쳐 준 주민을, 못 배운 말은 ???로 보여준다.
 import { el, place } from '../engine/screen.js';
 import { fillNames } from '../engine/names.js';
+import { badgeButton } from './badges.js';
+import { regionalLog } from '../systems/missions.js';
 
 export class Notebook {
   constructor(overlay, game) {
@@ -30,7 +32,12 @@ export class Notebook {
 
     // 지역은 처음부터 모두 열려 있으니 네 지역을 모두 보여준다.
     data.config.regionOrder.forEach((region) => {
-      list.append(el('div', 'notebook-region', data.config.names[region]));
+      const log = regionalLog(this.game, region);
+      const title = el('div', 'notebook-region', data.config.names[region]);
+      title.append(el('span', 'notebook-from', fillNames(data.missions.ui.explore, {
+        n: log.jokes, m: log.observed, residents: log.residents, objects: log.objects
+      })));
+      list.append(title);
       for (const rb of all.filter((r) => r.region === region)) {
         const row = el('div', 'notebook-row');
         if (state.rebuttals.includes(rb.id)) {
@@ -43,13 +50,19 @@ export class Notebook {
         }
         list.append(row);
       }
+      const def = data.missions[region];
+      const entry = fillNames(data.missions.ui.log, {
+        teacher: data.config.characters[def.host], item: def.title,
+        n: state.missions?.[region]?.step ?? 0, total: def.steps.length
+      });
+      list.append(el('div', 'notebook-row mission-entry', '★ ' + entry));
     });
 
     const footer = el('div', 'puzzle-footer');
     const closeBtn = el('button', 'ui-btn puzzle-btn primary', ui.notebookClose);
     closeBtn.type = 'button';
     closeBtn.addEventListener('click', () => this.close());
-    footer.append(el('div', 'puzzle-message'), closeBtn);
+    footer.append(badgeButton(this.game, this.root), el('div', 'puzzle-message'), closeBtn);
 
     this.root.replaceChildren(head, list, footer);
     this.root.hidden = false;

@@ -59,7 +59,12 @@ function bodyIcon(name) {
   }
   const color = BODY[name];
   if (!color) return null;
-  return svg(`<circle cx="16" cy="16" r="11" fill="${color}" stroke="#1A1420" stroke-width="1"/>`);
+  const detail = {
+    earth: '<path fill="#86cc7b" d="M7 11l6-4 6 3-3 6-4 1-1 4-4-5ZM22 16l4 2-5 6-3-3Z"/>',
+    jupiter: '<path stroke="#ad6b4b" stroke-width="3" d="M7 12h18M6 18h20"/><ellipse cx="20" cy="19" rx="4" ry="2" fill="#c05137"/>',
+    saturn: '<ellipse cx="16" cy="16" rx="16" ry="4" fill="none" stroke="#ffedbd" stroke-width="2" transform="rotate(-22 16 16)"/>'
+  };
+  return svg(`<circle cx="16" cy="16" r="11" fill="${color}" stroke="#1A1420" stroke-width="1"/>${detail[name] ?? ''}`);
 }
 
 export function iconFor(icon) {

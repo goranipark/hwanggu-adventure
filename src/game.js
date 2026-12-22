@@ -14,6 +14,8 @@ import { PuzzlePanel } from './puzzles/panel.js';
 import { fillNames } from './engine/names.js';
 import { Notebook } from './ui/notebook.js';
 import { Ending } from './ui/ending.js';
+import { MissionPanel } from './ui/mission.js';
+import { badgeProgress, missionDone, missionReminder } from './systems/missions.js';
 import { challengeMinion } from './systems/duel.js';
 import { computeResult } from './systems/final.js';
 import { el, place } from './engine/screen.js';
@@ -37,7 +39,7 @@ export class Game {
     this.scenes = new Map(data.scenes.scenes.map((s) => [s.id, s]));
     this.player = { x: 160, y: 124, facing: 1, walking: false };
     this.fx = new Map(); // 진행 중인 클릭 반응: id → { action, t0 }
-    this.mode = 'start'; // start | idle | walk | slide
+    this.mode = 'start';
     this.time = 0;
     this.selectedItem = null;
     this.settings = loadSettings({ readAloud: data.config.options.readAloud, sfx: data.config.options.sfx });
@@ -50,6 +52,7 @@ export class Game {
     this.hud = new Hud(screen.overlay, data, this, INVENTORY_SIZE);
     this.dialogue = new Dialogue(screen.overlay, this);
     this.puzzle = new PuzzlePanel(screen.overlay, this);
+    this.mission = new MissionPanel(screen.overlay, this);
     this.puzzleRunner = (id) => this.puzzle.open(id);
     this.hud.sniffBtn.addEventListener('click', () => this.onSniff());
     this.hud.raniBtn.addEventListener('click', () => this.onRani());
@@ -196,7 +199,7 @@ export class Game {
     p.done = true;
     this.state.inventory = this.state.inventory.filter((it) => it !== itemId);
     if (this.selectedItem === itemId) this.selectedItem = null;
-    this.rebuildHotspots(); // 마지막 퍼즐이면 부하가 나타난다
+    this.rebuildHotspots();
     this.refreshHud();
     const completed = this.completeRound();
     this.save();
@@ -229,6 +232,7 @@ export class Game {
       this.dialogue.close();
       return;
     }
+    s.badges = badgeProgress(this).filter((b) => b.earned).map((b) => b.id);
     s.rounds = [...(s.rounds ?? []), s.result];
     s.round = (s.round ?? 1) + 1;
     s.roundStartSeconds = s.playSeconds;
@@ -269,11 +273,12 @@ export class Game {
     return ids.length > 0 && ids.every((id) => this.isSolved(id));
   }
 
-  // 부하는 지역 퍼즐을 다 풀면 나타나고, 구슬을 되찾으면 사라진다.
+  // 부하는 지역 퍼즐과 특별 임무를 마치면 나타나고, 구슬을 되찾으면 사라진다.
   // 잠깐 등장하는 캐릭터(cameo)는 그 장면이 연출 중일 때만 보인다.
   isHidden(h) {
     if (h.cameo) return this.cameo !== h.cameo;
-    return Boolean(h.duel) && (!this.regionPuzzlesDone(h.duel) || this.state.orbs.includes(h.duel));
+    return Boolean(h.duel) && (this.state.orbs.includes(h.duel) ||
+      !this.regionPuzzlesDone(h.duel) || !missionDone(this, h.duel));
   }
 
   setCameo(id) {
@@ -450,7 +455,8 @@ export class Game {
       if (usable) text = fillNames(ui.raniUseItem, { item: this.itemName(usable) });
       else if (hidden) text = ui.raniFindItems;
       else if (this.regionPuzzlesDone(region) && !this.state.orbs.includes(region)) {
-        text = readyToDuel ? this.minionLine(region) : ui.raniDuelShort;
+        if (!missionDone(this, region)) text = missionReminder(this, region);
+        else text = readyToDuel ? this.minionLine(region) : ui.raniDuelShort;
       } else if (this.state.orbs.includes(region)) text = ui.raniRegionDone;
     }
     this.dialogue.say([{ speaker: 'rani', text }]).then(() => this.dialogue.close());
@@ -550,6 +556,12 @@ export class Game {
   }
 
   playFx(h) {
+    const key = this.scene.id + '.' + h.id;
+    const observed = (this.state.observed ??= []);
+    if (!observed.includes(key)) {
+      observed.push(key);
+      this.save();
+    }
     this.fx.set(h.id, { action: h.action, t0: this.time });
     sound.sfx('click');
   }
