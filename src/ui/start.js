@@ -33,18 +33,20 @@ export function showStart(overlay, data) {
     classSelect.append(opt);
   }
   const numberInput = el('input');
-  Object.assign(numberInput, { type: 'number', min: 1, max: 40, inputMode: 'numeric', required: true });
+  Object.assign(numberInput, { type: 'number', min: 1, max: 40, step: 1, inputMode: 'numeric', required: true });
   const nickInput = el('input');
   Object.assign(nickInput, { type: 'text', maxLength, required: true, autocomplete: 'off' });
   // 뽑기 모드: 입력칸은 읽기만 하고 옆의 「다시 뽑기」로 바꾼다.
   const rerollBtn = el('button', 'ui-btn reroll-btn', ui.rerollNickname);
   rerollBtn.type = 'button';
+  let showingSavedNick = false;
   if (random) {
     nickInput.readOnly = true;
     nickInput.tabIndex = -1;
     nickInput.value = randomNickname(nickCfg.parts, maxLength);
     rerollBtn.addEventListener('click', () => {
       nickInput.value = randomNickname(nickCfg.parts, maxLength);
+      showingSavedNick = false;
       message.textContent = '';
     });
   }
@@ -106,9 +108,17 @@ export function showStart(overlay, data) {
     return p.number ? loadSave(p.class, p.number) : null;
   };
   const refresh = () => {
-    // 이미 시작한 반·번호면 그때 뽑은 별명을 보여 준다.
+    // 이미 시작한 반·번호면 그때 뽑은 별명을 보여 주고, 새 번호로 바꾸면 새로 뽑는다.
     const save = existing();
-    if (random && save?.player?.nickname) nickInput.value = save.player.nickname;
+    if (random) {
+      if (save?.player?.nickname) {
+        nickInput.value = save.player.nickname;
+        showingSavedNick = true;
+      } else if (showingSavedNick) {
+        nickInput.value = randomNickname(nickCfg.parts, maxLength);
+        showingSavedNick = false;
+      }
+    }
     continueBtn.disabled = !save;
     newBtn.dataset.confirm = '';
     newBtn.textContent = ui.newGame;
@@ -121,7 +131,7 @@ export function showStart(overlay, data) {
   return new Promise((resolve) => {
     const valid = () => {
       const p = current();
-      const ok = p.number >= 1 && p.number <= 40 && p.nickname.length > 0 && p.nickname.length <= maxLength;
+      const ok = Number.isInteger(p.number) && p.number >= 1 && p.number <= 40 && p.nickname.length > 0 && p.nickname.length <= maxLength;
       if (!ok) message.textContent = ui.needInfo;
       return ok ? p : null;
     };

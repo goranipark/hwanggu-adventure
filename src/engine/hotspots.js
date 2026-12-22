@@ -29,6 +29,7 @@ export class Hotspots {
     this.layer.replaceChildren();
     this.labels.replaceChildren();
     this.npcLabels = [];
+    this.pinLabels.clear();
     this.playerLabels = [];
     this.hideTip();
 
@@ -63,23 +64,28 @@ export class Hotspots {
       for (const key of ['hwanggu', 'rani']) {
         const label = el('div', 'label label-small', chars[key]);
         this.labels.append(label);
-        this.playerLabels.push({ key, label });
+        this.playerLabels.push({ key, label, lastX: null, lastTop: null });
       }
     }
   }
 
-  // 그림이 생기면 이름표를 숨기고, 황구·라니 이름표는 따라다니게 한다.
+  // 그림이 생기면 이름표를 숨기고, 황구·라니 이름표는 위치가 바뀔 때만 옮긴다.
   update(player) {
     // 대화 중에는 말풍선과 겹치지 않게 주민 이름표를 숨긴다.
     const talking = this.game.dialogue?.active;
     for (const { h, label } of this.npcLabels) label.hidden = talking || Boolean(getImage(npcPath(h)));
     if (!player) return;
-    for (const { key, label } of this.playerLabels) {
-      const hasImg = getImage(`assets/ch/ch_${key}_idle.png`);
-      label.hidden = Boolean(hasImg);
-      const x = key === 'hwanggu' ? player.x : player.x - player.facing * RANI_GAP;
+    for (const entry of this.playerLabels) {
+      const { key, label } = entry;
+      const hasImg = Boolean(getImage(`assets/ch/ch_${key}_idle.png`));
+      label.hidden = hasImg;
+      if (hasImg) continue;
+      const x = Math.round(key === 'hwanggu' ? player.x : player.x - player.facing * RANI_GAP);
       const top = key === 'hwanggu' ? player.y - 41 : player.y - 33;
-      place(label, [Math.round(x), top]);
+      if (entry.lastX === x && entry.lastTop === top) continue;
+      entry.lastX = x;
+      entry.lastTop = top;
+      place(label, [x, top]);
     }
   }
 

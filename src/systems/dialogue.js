@@ -45,7 +45,8 @@ export class Dialogue {
       this.advance();
     });
     window.addEventListener('keydown', (e) => {
-      if (this.catcher.hidden) return;
+      // 선택지를 고르는 동안에는 버튼의 기본 Enter/Space 클릭 동작을 막지 않는다.
+      if (this.catcher.hidden || !this.resolveLine) return;
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         this.advance();
@@ -55,7 +56,7 @@ export class Dialogue {
     this.speaking = null; // 지금 말하는 캐릭터 id (입 모양 움직임에 씀)
     // 창 크기가 바뀌면(전체화면 등) 떠 있는 말풍선 자리를 다시 잡는다.
     game.screen.onResize(() => {
-      if (!this.bubble.hidden && this.chars) this.render();
+      if (!this.bubble.hidden && this.chars) this.layoutBubble();
     });
   }
 
@@ -79,9 +80,13 @@ export class Dialogue {
   }
 
   close() {
+    clearInterval(this.timer);
+    this.timer = null;
+    this.resolveLine = null;
     this.catcher.hidden = true;
     this.bubble.hidden = true;
     this.choicesBox.hidden = true;
+    this.typing = false;
     this.speaking = null;
     this.lastLine = null;
     speech.stop();
@@ -98,13 +103,14 @@ export class Dialogue {
       this.speaking = speaker;
       this.setSpeaker(speaker);
       this.bubble.hidden = false;
-      this.render();
+      this.layoutBubble();
+      this.renderText();
       speech.speak(text);
       const speed = this.game.data.config.options.textSpeedMs ?? 30;
       clearInterval(this.timer);
       this.timer = setInterval(() => {
         this.shown += 1;
-        this.render();
+        this.renderText();
         if (this.chars[this.shown - 1]?.trim()) sound.sfx('text');
         if (this.shown >= this.chars.length) this.finishTyping();
       }, speed);
@@ -120,10 +126,11 @@ export class Dialogue {
 
   finishTyping() {
     clearInterval(this.timer);
+    this.timer = null;
     this.shown = this.chars.length;
     this.typing = false;
     this.speaking = null;
-    this.render();
+    this.renderText();
   }
 
   advance() {
@@ -179,11 +186,15 @@ export class Dialogue {
     };
   }
 
-  // 글자를 채우고 말하는 캐릭터 머리 위에 말풍선 자리를 잡는다.
+  // 타이핑 중에는 글자만 바꿔 매 글자마다 크기 측정을 다시 하지 않는다.
+  renderText() {
+    this.textEl.textContent = this.chars.slice(0, this.shown).join('');
+  }
+
+  // 다 나왔을 때의 크기로 말하는 캐릭터 머리 위에 말풍선 자리를 잡는다.
   // - 가장자리에 닿으면 안쪽으로 밀고, 꼬리는 캐릭터 쪽을 계속 가리킨다.
   // - 오른쪽 위 구석 버튼(x 266 이후, y 18 위)이나 결투 점수판과 겹치지 않게 그 아래로 내린다.
-  render() {
-    // 다 나왔을 때의 크기로 자리를 잡아 글자가 나오는 동안 말풍선이 흔들리지 않게 한다.
+  layoutBubble() {
     let { width, height, tagH } = this.measure();
     const s = this.game.screen.scale;
     const [ax, ay] = this.game.anchorOf(this.speaker);
@@ -217,7 +228,6 @@ export class Dialogue {
       // 옆으로 옮긴 자리에서 구석 버튼에 닿는지 다시 본다.
       top = topLimitAt(left, width) * s + tagH;
     }
-    this.textEl.textContent = this.chars.slice(0, this.shown).join('');
     this.bubble.style.left = `${Math.round(left)}px`;
     this.bubble.style.top = `${Math.round(top)}px`;
     this.bubble.style.width = `${Math.ceil(width)}px`;
@@ -225,6 +235,7 @@ export class Dialogue {
     const tailX = Math.max(4 * s, Math.min(width - 10 * s, ax * s - left - 3 * s));
     this.tail.style.left = `${Math.round(tailX)}px`;
     this.tail.hidden = side;
+    this.renderText();
   }
 
   // 선택지 위에 마지막 대사를 다시 띄운다(글자를 한 번에 다 보여 줌).
@@ -236,7 +247,7 @@ export class Dialogue {
     this.typing = false;
     this.setSpeaker(line.speaker);
     this.bubble.hidden = false;
-    this.render();
+    this.layoutBubble();
   }
 
   // 하단 UI 자리에 선택지를 띄우고 고른 값을 돌려준다. options: [{ label, value }]

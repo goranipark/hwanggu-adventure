@@ -4,12 +4,13 @@
 import { el, place } from '../engine/screen.js';
 import { REGION } from '../engine/palette.js';
 import { UI_IMAGES } from '../engine/scene.js';
+import { preloadImages, getImage } from '../engine/assets.js';
 import { iconSvg } from './icons.js';
 
 const DRAG_START_PX = 6;
 
 export class Hud {
-  constructor(overlay, data, game) {
+  constructor(overlay, data, game, slotCount = 5) {
     this.data = data;
     this.game = game;
     const ui = data.dialogue.ui;
@@ -25,9 +26,9 @@ export class Hud {
     this.notebookBtn.classList.add('notebook');
     this.loadTheme();
 
-    // 물건 칸 5개: (88,144)부터 28×28, 간격 2
+    // 물건 칸: (88,144)부터 28×28, 간격 2
     this.slots = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < slotCount; i++) {
       const slot = el('div', 'slot');
       place(slot, [88 + i * 30, 144, 28, 28]);
       this.root.append(slot);
@@ -98,23 +99,13 @@ export class Hud {
   // UI 그림 4장이 모두 있으면 나무 계기판 모양으로 바꾼다. 하나라도 없으면 원래 남색·금색 UI.
   loadTheme() {
     const base = import.meta.env.BASE_URL;
-    const load = (p) =>
-      new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = base + p;
-      });
-    Promise.all(UI_IMAGES.map(load))
-      .then(() => {
-        this.root.style.setProperty('--slot-img', `url(${base}assets/ui/ui_slot.png)`);
-        this.root.classList.add('themed');
-        this.corner.classList.add('themed');
-        this.root.parentElement?.classList.add('ui-wood');
-      })
-      .catch(() => {
-        // 그림이 없으면 글자 버튼 그대로 둔다.
-      });
+    preloadImages(UI_IMAGES).then(() => {
+      if (!UI_IMAGES.every((p) => getImage(p))) return;
+      this.root.style.setProperty('--slot-img', `url(${base}assets/ui/ui_slot.png)`);
+      this.root.classList.add('themed');
+      this.corner.classList.add('themed');
+      this.root.parentElement?.classList.add('ui-wood');
+    });
   }
 
   update(state, settings) {
@@ -174,6 +165,7 @@ export class Hud {
         btn.removeEventListener('pointerup', up);
         btn.removeEventListener('pointercancel', up);
         this.ghost.hidden = true;
+        if (ev.type === 'pointercancel') return;
         if (!dragging) {
           this.game.selectItem(itemId);
           return;

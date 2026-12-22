@@ -17,8 +17,11 @@ function freq(note) {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
+// public/assets/sound/에 실제 있는 mp3 목록(빌드·개발 서버 시작 때 vite.config.js가 채운다).
+const AVAILABLE_SOUND_FILES = new Set(typeof __SOUND_FILES__ !== 'undefined' ? __SOUND_FILES__ : []);
+
 // 곡: 8분음표 한 칸씩. '-'는 앞 음을 잇고, '.'는 쉼표.
-const SONGS = {
+export const SONGS = {
   // 마을 지도: 밝고 통통 튀는 모험 주제곡
   map: {
     bpm: 132, lead: 'square',
@@ -47,7 +50,7 @@ const SONGS = {
   farm: {
     bpm: 116, lead: 'triangle',
     melody: 'G4 B4 D5 - E5 D5 B4 - C5 E5 G5 - A5 G5 E5 - D5 - B4 - C5 - A4 - B4 G4 A4 F#4 G4 - . .',
-    bass: 'G2 . D3 . G2 . D3 . C3 . G2 . C3 . G2 . D3 . G2 . E2 . D2 . D2 . G2 - . .'
+    bass: 'G2 . D3 . G2 . D3 . C3 . G2 . C3 . G2 . D3 . G2 . E2 . D2 . G2 . D2 . G2 - . .'
   },
   // 결투: 빠르고 긴장감 있지만 우스꽝스러운 곡
   duel: {
@@ -90,9 +93,9 @@ export const sound = {
   init({ enabled, volume }) {
     this.enabled = enabled;
     this.volume = volume ?? 0.5;
-    // 넣어 둔 mp3가 있는지 미리 알아본다(없으면 만든 소리).
-    for (const name of SFX_NAMES) this.probe(`sfx_${name}`);
-    for (const name of Object.keys(SONGS)) this.probe(`bgm_${name}`);
+    // 실제로 넣어 둔 mp3만 미리 알아본다(없으면 404 요청 없이 만든 소리 사용).
+    for (const name of SFX_NAMES) if (AVAILABLE_SOUND_FILES.has(`sfx_${name}.mp3`)) this.probe(`sfx_${name}`);
+    for (const name of Object.keys(SONGS)) if (AVAILABLE_SOUND_FILES.has(`bgm_${name}.mp3`)) this.probe(`bgm_${name}`);
     const wake = () => this.unlock();
     window.addEventListener('pointerdown', wake, { capture: true });
     window.addEventListener('keydown', wake, { capture: true });
@@ -128,8 +131,11 @@ export const sound = {
       this.sfxBus.connect(this.master);
       this.applyVolume();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    if (this.wanted && !this.timer && !this.fileMusic) this.music(this.wanted, true);
+    const startWanted = () => {
+      if (this.wanted && !this.timer && !this.fileMusic) this.music(this.wanted, true);
+    };
+    if (this.ctx.state === 'suspended') this.ctx.resume().then(startWanted).catch(() => {});
+    else startWanted();
   },
 
   applyVolume() {
@@ -233,7 +239,10 @@ export const sound = {
     let next = this.ctx.currentTime + 0.1;
     // 0.1초마다 앞으로 0.3초 안의 음을 미리 예약한다.
     const tick = () => {
-      while (next < this.ctx.currentTime + 0.3) {
+      const now = this.ctx.currentTime;
+      // 다른 탭을 보고 돌아와 시간이 밀렸을 때 밀린 음을 한꺼번에 틀지 않는다.
+      if (next < now) next = now + 0.05;
+      while (next < now + 0.3) {
         this.playStep(melody, i, step, next, song.lead, 0.09);
         this.playStep(bass, i, step, next, 'triangle', 0.22);
         i = (i + 1) % melody.length;

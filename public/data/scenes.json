@@ -65,7 +65,7 @@
         { "type": "exit", "id": "to_sky_2", "rect": [0, 64, 16, 48], "to": "sky_2", "label": "별빛 풀밭" },
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
-      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
+      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [276, 100, 16, 16]],
       "spawn": { "from_sky_2": [70, 124], "from_map": [250, 124] }
     },
     {
@@ -112,9 +112,9 @@
         { "type": "fx", "id": "bubble", "rect": [172, 74, 20, 16], "action": "sparkle", "label": "물방울" },
         { "type": "fx", "id": "lilypad", "rect": [78, 87, 20, 16], "action": "hop", "label": "연잎" },
         { "type": "exit", "id": "to_stream_2", "rect": [0, 64, 16, 48], "to": "stream_2", "label": "징검다리" },
-        { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
+        { "type": "exit", "id": "to_map", "rect": [304, 58, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
-      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
+      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [260, 100, 16, 16]],
       "spawn": { "from_stream_2": [70, 124], "from_map": [250, 124] }
     },
     {
@@ -163,7 +163,7 @@
         { "type": "exit", "id": "to_lab_2", "rect": [0, 64, 16, 48], "to": "lab_2", "label": "풍선 가게" },
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
-      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
+      "itemSlots": [[40, 80, 16, 16], [160, 116, 16, 16], [276, 100, 16, 16]],
       "spawn": { "from_lab_2": [70, 124], "from_map": [250, 124] }
     },
     {
@@ -179,7 +179,7 @@
         { "type": "exit", "id": "to_map", "rect": [0, 64, 16, 48], "to": "map", "label": "{village} 지도" },
         { "type": "exit", "id": "to_farm_2", "rect": [304, 64, 16, 48], "to": "farm_2", "label": "풍차 아래" }
       ],
-      "itemSlots": [[64, 108, 16, 16], [168, 96, 16, 16], [272, 30, 16, 16]],
+      "itemSlots": [[64, 108, 16, 16], [168, 96, 16, 16], [262, 30, 16, 16]],
       "spawn": { "from_map": [70, 124], "from_farm_2": [250, 124] }
     },
     {
@@ -195,7 +195,7 @@
         { "type": "exit", "id": "to_farm_1", "rect": [0, 64, 16, 48], "to": "farm_1", "label": "배추밭" },
         { "type": "exit", "id": "to_farm_3", "rect": [304, 64, 16, 48], "to": "farm_3", "label": "꽃밭" }
       ],
-      "itemSlots": [[90, 112, 16, 16], [220, 60, 16, 16], [150, 116, 16, 16]],
+      "itemSlots": [[90, 112, 16, 16], [220, 60, 16, 16], [118, 116, 16, 16]],
       "spawn": { "from_farm_1": [70, 124], "from_farm_3": [250, 124] }
     },
     {
@@ -212,7 +212,7 @@
         { "type": "exit", "id": "to_farm_2", "rect": [0, 64, 16, 48], "to": "farm_2", "label": "풍차 아래" },
         { "type": "exit", "id": "to_map", "rect": [304, 64, 16, 48], "to": "map", "label": "{village} 지도" }
       ],
-      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [290, 100, 16, 16]],
+      "itemSlots": [[40, 80, 16, 16], [160, 112, 16, 16], [276, 100, 16, 16]],
       "spawn": { "from_farm_2": [70, 124], "from_map": [250, 124] }
     },
     {

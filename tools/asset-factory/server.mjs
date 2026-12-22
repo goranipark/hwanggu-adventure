@@ -45,11 +45,17 @@ function apiKey() {
   return m[1].replace(/^["']|["']$/g, '');
 }
 
+// 경로가 기준 폴더 안쪽인지 확인한다(형제 폴더 접두어 우회 방지).
+function isInside(target, base) {
+  const rel = path.relative(path.resolve(base), path.resolve(target));
+  return Boolean(rel) && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
 // 서버 주소(/output/raw/...)를 실제 파일 경로로
 function rawPath(url) {
   if (!url?.startsWith('/output/raw/')) return null;
-  const p = path.join(OUT, decodeURIComponent(url.slice('/output/'.length)));
-  return p.startsWith(RAW) && fs.existsSync(p) ? p : null;
+  const p = path.resolve(OUT, decodeURIComponent(url.slice('/output/'.length)));
+  return isInside(p, RAW) && fs.existsSync(p) ? p : null;
 }
 
 function inline(file) {
@@ -170,7 +176,7 @@ function send(res, code, body, type = 'application/json') {
 
 function serveFile(res, file, base) {
   const p = path.resolve(file);
-  if (!p.startsWith(base) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) return send(res, 404, { error: '없음' });
+  if (!isInside(p, base) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) return send(res, 404, { error: '없음' });
   send(res, 200, fs.readFileSync(p), MIME[path.extname(p).toLowerCase()] || 'application/octet-stream');
 }
 
@@ -182,6 +188,18 @@ async function readBody(req) {
 
 // 저장할 수 있는 곳: public/assets/{bg,ch,item,ui,fx}/ 아래, 파일 이름 규칙대로
 const SAVE_RE = /^(bg\/bg_[a-z]+_\d{2}|ch\/ch_[a-z]+_(idle|blink|talk|hit|walk_[1-4])|item\/item_[a-z_]+|ui\/ui_[a-z]+|fx\/fx_[a-z]+_\d{2}_[a-z]+)\.png$/;
+
+// 다른 웹사이트에서 이 로컬 서버로 몰래 요청(POST)하는 것을 막는다.
+function isAllowedOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const u = new URL(origin);
+    return (u.hostname === '127.0.0.1' || u.hostname === 'localhost') && u.port === String(PORT);
+  } catch {
+    return false;
+  }
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -209,6 +227,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 404, { error: '없음' });
     }
     if (req.method === 'POST') {
+      if (!isAllowedOrigin(req)) return send(res, 403, { error: '허용되지 않은 출처예요.' });
       const body = await readBody(req);
       if (url.pathname === '/api/batch') {
         const count = Math.floor(Number(body.count));

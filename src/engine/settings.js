@@ -118,12 +118,22 @@ async function pipe(bytes, stream) {
 }
 
 export async function encodeSettings(settings) {
+  if (typeof CompressionStream === 'undefined') {
+    throw new Error('이 브라우저는 설정 링크를 지원하지 않아요. 최신 크롬 브라우저로 열어 주세요.');
+  }
   const bytes = new TextEncoder().encode(JSON.stringify(settings));
-  return VERSION + toBase64Url(await pipe(bytes, new CompressionStream('deflate-raw')));
+  try {
+    return VERSION + toBase64Url(await pipe(bytes, new CompressionStream('deflate-raw')));
+  } catch {
+    throw new Error('이 브라우저는 설정 링크를 지원하지 않아요. 최신 크롬 브라우저(103 이상)로 열어 주세요.');
+  }
 }
 
 export async function decodeSettings(text) {
   if (!text || text[0] !== VERSION) throw new Error('모르는 설정 판');
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('이 브라우저는 설정 링크를 지원하지 않아요. 최신 크롬 브라우저(103 이상)로 열어 주세요.');
+  }
   const bytes = await pipe(fromBase64Url(text.slice(1)), new DecompressionStream('deflate-raw'));
   return JSON.parse(new TextDecoder().decode(bytes));
 }

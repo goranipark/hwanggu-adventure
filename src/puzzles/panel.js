@@ -72,7 +72,11 @@ export class PuzzlePanel {
     this.message = el('div', 'puzzle-message');
     const closeBtn = el('button', 'ui-btn puzzle-btn', ui.puzzleClose);
     closeBtn.type = 'button';
-    closeBtn.addEventListener('click', () => this.close(false));
+    closeBtn.addEventListener('click', () => {
+      if (this.busy) return;
+      this.close(false);
+    });
+    this.closeBtn = closeBtn;
 
     const make = PUZZLE_TYPES[v.type];
     if (!make) {
@@ -87,12 +91,21 @@ export class PuzzlePanel {
       const checkBtn = el('button', 'ui-btn puzzle-btn primary', ui.puzzleCheck);
       checkBtn.type = 'button';
       checkBtn.addEventListener('click', () => this.check());
+      this.checkBtn = checkBtn;
       footer.append(checkBtn);
+    } else {
+      this.checkBtn = null;
     }
     this.mark = el('div', 'puzzle-mark');
     this.mark.hidden = true;
     this.root.append(prompt, body, footer, this.mark);
     this.renderer.relayout?.();
+  }
+
+  setBusy(on) {
+    this.busy = on;
+    if (this.closeBtn) this.closeBtn.disabled = on;
+    if (this.checkBtn) this.checkBtn.disabled = on;
   }
 
   async check(arg) {
@@ -104,8 +117,10 @@ export class PuzzlePanel {
       return;
     }
     this.message.textContent = '';
-    this.busy = true;
+    const runId = (this.runId = (this.runId ?? 0) + 1);
+    this.setBusy(true);
     await this.showMark(result.ok);
+    if (this.runId !== runId || !this.renderer) return;
 
     if (result.ok) {
       this.rec.firstTry = this.rec.tries === 0;
@@ -124,13 +139,14 @@ export class PuzzlePanel {
       this.rec.wrongs = 0;
       await this.game.dialogue.say(raniLines(this.version.explain));
       this.game.dialogue.close();
+      if (this.runId !== runId || !this.isOpen) return;
       this.rec.version = pickVersion(this.def, this.rec.version);
       this.game.save();
       this.build();
       this.message.textContent = ui.puzzleNewVersion;
       return;
     }
-    this.busy = false;
+    this.setBusy(false);
   }
 
   showMark(ok) {
@@ -165,6 +181,10 @@ export class PuzzlePanel {
   }
 
   close(ok) {
+    this.runId = (this.runId ?? 0) + 1;
+    this.busy = false;
+    this.closeBtn = null;
+    this.checkBtn = null;
     clearTimeout(this.sniffTimer);
     this.root.classList.remove('sniff');
     this.renderer?.destroy?.();

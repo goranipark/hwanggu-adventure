@@ -703,6 +703,12 @@ body {
   outline: 3px solid #ffd34e;
 }
 
+.card:focus-visible,
+.zone:focus-visible {
+  outline: 3px dashed #ffd34e;
+  outline-offset: 2px;
+}
+
 .card.wrong {
   background: #f6c9c5;
   border-color: #e0524a;

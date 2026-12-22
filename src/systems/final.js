@@ -22,7 +22,7 @@ export function computeResult(game) {
     playSeconds: Math.round(s.playSeconds - (s.roundStartSeconds ?? 0)),
     round,
     wrongPuzzles: puzzles.filter(([, p]) => (p.tries || 0) >= 2).map(([id]) => id),
-    finishedAt: s.finishedAt
+    finishedAt: round > 1 ? s.roundFinishedAt ?? null : s.finishedAt
   };
 }
 

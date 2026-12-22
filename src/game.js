@@ -47,7 +47,7 @@ export class Game {
     this.state = { scene: data.scenes.start || 'map', orbs: [], inventory: [], picked: [], itemSlots: {}, puzzles: {} };
 
     this.hotspots = new Hotspots(screen.overlay, data, this);
-    this.hud = new Hud(screen.overlay, data, this);
+    this.hud = new Hud(screen.overlay, data, this, INVENTORY_SIZE);
     this.dialogue = new Dialogue(screen.overlay, this);
     this.puzzle = new PuzzlePanel(screen.overlay, this);
     this.puzzleRunner = (id) => this.puzzle.open(id);
@@ -210,6 +210,7 @@ export class Game {
     s.inventory = [];
     s.picked = [];
     s.itemSlots = placeItems(this.data);
+    s.roundFinishedAt = null;
     s.result = null;
     this.selectItem(null);
     this.save();
@@ -225,6 +226,7 @@ export class Game {
     const s = this.state;
     if ((s.round ?? 1) < 2 || s.result) return;
     if (!this.data.puzzles.puzzles.every((p) => this.isSolved(p.id))) return;
+    s.roundFinishedAt = new Date().toISOString();
     s.result = computeResult(this);
     this.save();
     const ui = this.data.dialogue.ui;
@@ -477,9 +479,20 @@ export class Game {
     }
     if (h.type === 'exit') this.useExit(h);
     else if (h.type === 'fx') this.playFx(h);
-    else if (h.type === 'npc' && h.duel) challengeMinion(this, h).then(() => this.save());
-    else if (h.type === 'npc') talkTo(this, h).then(() => this.save());
+    else if (h.type === 'npc' && h.duel) this.runAction(challengeMinion(this, h));
+    else if (h.type === 'npc') this.runAction(talkTo(this, h));
     else if (h.type === 'item') this.pickUp(h);
+  }
+
+  // 비동기 대화·결투 중 오류가 나도 대화 잠금(catcher)이 풀리지 않는 일이 없게 한다.
+  runAction(promise) {
+    promise
+      .then(() => this.save())
+      .catch((err) => {
+        console.error(err);
+        if (this.duel) this.leaveDuel();
+        if (this.dialogue.active) this.dialogue.close();
+      });
   }
 
   selectItem(itemId) {
@@ -489,7 +502,7 @@ export class Game {
 
   useItem(h, itemId) {
     if (this.mode !== 'idle' || this.dialogue.active) return;
-    useItemOn(this, h, itemId).then(() => this.save());
+    this.runAction(useItemOn(this, h, itemId));
   }
 
   pickUp(h) {
@@ -715,22 +728,22 @@ export class Game {
 
     if (this.mode !== 'slide' && !this.duel) this.hotspots.update(player);
   }
-}
 
-// 킁킁 반짝임: 2.4초 동안 0.3초씩 켜졌다 꺼짐(초당 약 1.7회, 깜빡임 기준 3회 이하)
-Game.prototype.drawSniff = function drawSniff(ctx, view) {
-  if (this.sniffStart === undefined) return;
-  const t = this.time - this.sniffStart;
-  if (t > 2.4) return;
-  if (Math.floor(t / 0.3) % 2 !== 0) return;
-  ctx.strokeStyle = UI.highlight;
-  ctx.lineWidth = 1;
-  const rects = [
-    ...(this.visibleScene().hotspots || []).filter((h) => !this.isLocked(h)).map((h) => h.rect),
-    ...view.items.map((it) => it.rect)
-  ];
-  for (const [x, y, w, h] of rects) ctx.strokeRect(x - 1.5, y - 1.5, w + 3, h + 3);
-};
+  // 킁킁 반짝임: 2.4초 동안 0.3초씩 켜졌다 꺼짐(초당 약 1.7회, 깜빡임 기준 3회 이하)
+  drawSniff(ctx, view) {
+    if (this.sniffStart === undefined) return;
+    const t = this.time - this.sniffStart;
+    if (t > 2.4) return;
+    if (Math.floor(t / 0.3) % 2 !== 0) return;
+    ctx.strokeStyle = UI.highlight;
+    ctx.lineWidth = 1;
+    const rects = [
+      ...(this.visibleScene().hotspots || []).filter((h) => !this.isLocked(h)).map((h) => h.rect),
+      ...view.items.map((it) => it.rect)
+    ];
+    for (const [x, y, w, h] of rects) ctx.strokeRect(x - 1.5, y - 1.5, w + 3, h + 3);
+  }
+}
 
 // 개발용: 주소 끝에 ?orbs=sky,stream 을 붙이면 그 구슬을 가진 상태로 시작한다.
 function applyDevOrbs(state) {

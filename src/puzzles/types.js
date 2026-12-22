@@ -17,6 +17,9 @@ function shuffle(list) {
 function cardEl(card, className = 'card') {
   const node = el('div', className);
   node.dataset.card = card.id;
+  node.setAttribute('role', 'button');
+  node.tabIndex = 0;
+  node.setAttribute('aria-pressed', 'false');
   const icon = iconFor(card.icon);
   if (icon) node.append(icon);
   node.append(el('span', 'card-label', card.label));
@@ -35,12 +38,22 @@ function cardBoard(cards, zones, arrange) {
   for (const z of zones) {
     const zone = el('div', `zone ${z.className ?? ''}`.trim());
     zone.dataset.drop = z.id;
+    zone.tabIndex = 0;
+    zone.setAttribute('role', 'button');
+    zone.setAttribute('aria-label', z.label ?? '처음 자리');
     if (z.label) zone.append(el('div', 'zone-label', z.label));
     const body = el('div', 'zone-body');
     zone.append(body);
-    // 카드를 고른 뒤 놓을 곳을 누르면 옮긴다.
+    // 카드를 고른 뒤 놓을 곳을 누르거나 Enter/Space를 누르면 옮긴다.
     zone.addEventListener('click', (e) => {
       if (selected && !e.target.closest('.card')) move(selected, z.id);
+    });
+    zone.addEventListener('keydown', (e) => {
+      if (!selected || e.target !== zone) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        move(selected, z.id);
+      }
     });
     zoneNodes.set(z.id, { zone, body, z });
   }
@@ -65,7 +78,9 @@ function cardBoard(cards, zones, arrange) {
     for (const card of cards) {
       const node = nodes.get(card.id);
       zoneNodes.get(place.get(card.id)).body.append(node);
-      node.classList.toggle('selected', selected === card.id);
+      const isSelected = selected === card.id;
+      node.classList.toggle('selected', isSelected);
+      node.setAttribute('aria-pressed', String(isSelected));
     }
   }
 
@@ -75,12 +90,19 @@ function cardBoard(cards, zones, arrange) {
 
   for (const card of cards) {
     const node = cardEl(card);
+    const toggle = () => {
+      selected = selected === card.id ? null : card.id;
+      render();
+    };
     makeMovable(node, {
-      onTap: () => {
-        selected = selected === card.id ? null : card.id;
-        render();
-      },
+      onTap: toggle,
       onDrop: (zoneId) => move(card.id, zoneId)
+    });
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggle();
+      }
     });
     nodes.set(card.id, node);
   }
@@ -196,6 +218,12 @@ function match(v) {
     const node = cardEl(item, 'card match-item');
     node.dataset.side = side;
     node.addEventListener('click', () => pick(side, item.id));
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        pick(side, item.id);
+      }
+    });
     col.append(node);
     nodes.set(`${side}:${item.id}`, node);
   };
@@ -224,7 +252,9 @@ function match(v) {
   function render() {
     for (const [key, node] of nodes) {
       const [side, id] = key.split(':');
-      node.classList.toggle('selected', picked?.side === side && picked?.id === id);
+      const isSelected = picked?.side === side && picked?.id === id;
+      node.classList.toggle('selected', isSelected);
+      node.setAttribute('aria-pressed', String(isSelected));
       const linked = side === 'left' ? pairs.has(id) : [...pairs.values()].includes(id);
       node.classList.toggle('linked', linked);
     }
@@ -251,6 +281,8 @@ function match(v) {
       lines.append(line);
     }
   }
+  const observer = new ResizeObserver(render);
+  observer.observe(root);
   render();
 
   return {
@@ -264,7 +296,8 @@ function match(v) {
     markWrong(ids) {
       for (const id of ids) nodes.get(`left:${id}`)?.classList.add('wrong');
     },
-    relayout: render
+    relayout: render,
+    destroy: () => observer.disconnect()
   };
 }
 
@@ -290,9 +323,14 @@ function find(v, ctx) {
     svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svgEl.setAttribute('preserveAspectRatio', 'none');
     svgEl.setAttribute('class', 'find-lines');
-    svgEl.innerHTML = v.lines
-      .map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`)
-      .join('');
+    for (const [x1, y1, x2, y2] of v.lines) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      svgEl.append(line);
+    }
     root.append(svgEl);
   }
   const need = v.spots.filter((s) => s.correct).length;

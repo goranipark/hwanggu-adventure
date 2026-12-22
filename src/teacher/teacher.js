@@ -181,18 +181,34 @@ function drawLines(cfg) {
 
 // 링크 없이 열 때 쓰는 반 코드의 줄임말(지금은 class). 같은 크롬북에서 저장이 겹치니 쓰지 못하게 한다.
 const DEFAULT_PREFIX = (config.classes[0]?.code ?? '').match(/^([a-z]+)/)?.[1] ?? '';
-const prefixOk = (s) => /^[a-z0-9]{2,8}$/.test(s.classes.prefix) && s.classes.prefix !== DEFAULT_PREFIX;
+const prefixOk = (raw) => {
+  const p = String(raw ?? '').trim();
+  return /^[a-z0-9]{2,8}$/.test(p) && p !== DEFAULT_PREFIX;
+};
 
-function check(s, warns) {
-  if (DEFAULT_PREFIX && s.classes.prefix === DEFAULT_PREFIX) warns.push(`「${DEFAULT_PREFIX}」는 링크 없이 열 때 쓰는 반 코드라 쓸 수 없어요. 학교 이름으로 적어 주세요.`);
-  else if (!prefixOk(s)) warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
+function check(s, warns, rawPrefix, rawCount, rawHint) {
+  const trimmedPrefix = String(rawPrefix ?? '').trim();
+  if (DEFAULT_PREFIX && trimmedPrefix === DEFAULT_PREFIX) {
+    warns.push(`「${DEFAULT_PREFIX}」는 링크 없이 열 때 쓰는 반 코드라 쓸 수 없어요. 학교 이름으로 적어 주세요.`);
+  } else if (!prefixOk(trimmedPrefix)) {
+    warns.push('학교 줄임말은 영어 소문자·숫자 2~8자로 적어 주세요.');
+  }
+  if (!Number.isInteger(rawCount) || rawCount < 1 || rawCount > LIMITS.maxClasses) {
+    warns.push(`반 수는 1~${LIMITS.maxClasses} 사이의 정수로 적어 주세요.`);
+  }
+  if (!Number.isInteger(rawHint) || rawHint < 1 || rawHint > 5) {
+    warns.push('라니 설명 횟수는 1~5 사이의 정수로 적어 주세요.');
+  }
   s.nickname.parts.forEach((list, i) => {
     const title = ['하는 일', '모습', '동물'][i];
-    const long = list.filter((w) => w.replace(/ /g, '').length > LIMITS.word);
+    const noSpace = list.map((w) => w.replace(/ /g, ''));
+    const long = noSpace.filter((w) => w.length > LIMITS.word);
     if (long.length) warns.push(`별명 「${title}」에서 5자가 넘는 낱말은 빠져요: ${long.join(', ')}`);
-    const ok = list.filter((w) => w.replace(/ /g, '').length <= LIMITS.word).length;
-    if (ok < LIMITS.minWords) warns.push(`별명 「${title}」 낱말이 ${LIMITS.minWords}개보다 적어서 원래 낱말을 써요.`);
-    if (ok > LIMITS.maxWords) warns.push(`별명 「${title}」은 앞의 ${LIMITS.maxWords}개만 써요.`);
+    const valid = noSpace.filter((w) => w.length > 0 && w.length <= LIMITS.word);
+    const unique = [...new Set(valid)];
+    if (unique.length < valid.length) warns.push(`별명 「${title}」에 같은 낱말이 겹쳐 있어 하나만 써요.`);
+    if (unique.length < LIMITS.minWords) warns.push(`별명 「${title}」 낱말이 ${LIMITS.minWords}개보다 적어서 원래 낱말을 써요.`);
+    if (unique.length > LIMITS.maxWords) warns.push(`별명 「${title}」은 앞의 ${LIMITS.maxWords}개만 써요.`);
   });
   const empty = Object.entries(s.names).filter(([, v]) => !v);
   if (empty.length) warns.push('비어 있는 이름 칸은 원래 이름을 써요.');
@@ -202,12 +218,15 @@ let current = null;
 let updateSeq = 0;
 async function update() {
   const seq = ++updateSeq;
+  const rawPrefix = field('prefix').value;
+  const rawCount = Number(field('count').value);
+  const rawHint = Number(field('hintAfterWrong').value);
   const s = readForm();
   const warns = [];
-  check(s, warns);
+  check(s, warns, rawPrefix, rawCount, rawHint);
   const cfg = applySettings(config, s, classNameFormat);
   current = { settings: s, config: cfg };
-  const ready = prefixOk(s);
+  const ready = prefixOk(rawPrefix);
   $('codes').textContent = ready ? `반 코드: ${cfg.classes.map((c) => `${c.label} ${c.code}`).join(' · ')}` : '';
   drawMap(cfg, warns);
   drawLines(cfg);
@@ -231,7 +250,17 @@ async function update() {
 
   // 별명 낱말을 그대로 두었으면 링크에 넣지 않아 링크를 짧게 한다.
   const same = JSON.stringify(s.nickname.parts) === JSON.stringify(config.nickname.parts);
-  const code = await encodeSettings(same ? { ...s, nickname: undefined } : s);
+  let code;
+  try {
+    code = await encodeSettings(same ? { ...s, nickname: undefined } : s);
+  } catch (err) {
+    if (seq !== updateSeq) return;
+    $('copy').disabled = true;
+    $('link').value = '';
+    $('open').removeAttribute('href');
+    $('status').textContent = err?.message ?? '링크를 만들지 못했어요.';
+    return;
+  }
   if (seq !== updateSeq) return;
   const url = new URL('./', location.href);
   url.searchParams.set(SETTINGS_PARAM, code);
@@ -261,7 +290,7 @@ $('copy').addEventListener('click', async () => {
 });
 
 $('download').addEventListener('click', () => {
-  if (!prefixOk(current.settings)) return;
+  if (!prefixOk(field('prefix').value)) return;
   const blob = new Blob([JSON.stringify(current.config, null, 2) + '\n'], { type: 'application/json' });
   const a = el('a');
   a.href = URL.createObjectURL(blob);
