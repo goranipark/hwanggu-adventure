@@ -118,3 +118,14 @@ test('sound: 모든 배경음악의 멜로디와 베이스 길이가 같다', ()
     assert.equal(mLen, bLen, `${name}: melody(${mLen}) !== bass(${bLen})`);
   }
 });
+
+test('설정 페이지 미리보기가 읽는 문장은 데이터 파일에 모두 있다', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'src', 'teacher', 'teacher.js'), 'utf8');
+  const data = { dialogue: readJson('dialogue'), missions: readJson('missions') };
+  const refs = [...source.matchAll(/\b(dialogue|missions)((?:\.[A-Za-z]\w*)+)/g)];
+  assert.ok(refs.length > 0);
+  for (const [ref, file, keys] of refs) {
+    const value = keys.slice(1).split('.').reduce((node, key) => node?.[key], data[file]);
+    assert.notEqual(value, undefined, `${ref} 문장이 없어요`);
+  }
+});

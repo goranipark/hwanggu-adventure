@@ -43,7 +43,7 @@ async function loadJson(name) {
   return res.json();
 }
 
-const [config, dialogue, scenes] = await Promise.all([loadJson('config'), loadJson('dialogue'), loadJson('scenes'), loadFonts()]);
+const [config, dialogue, scenes, missions] = await Promise.all([loadJson('config'), loadJson('dialogue'), loadJson('scenes'), loadJson('missions'), loadFonts()]);
 const classNameFormat = dialogue.ui.classNameFormat;
 const mapScene = scenes.scenes.find((s) => s.id === scenes.start) ?? scenes.scenes[0];
 
@@ -177,7 +177,7 @@ function drawLines(cfg) {
   };
   for (const line of dialogue.opening.slice(0, 2)) said(line.speaker, line.text);
   said('rani', fillNames(dialogue.ui.raniNextRegion, { place: names.stream }));
-  for (const [key] of REGIONS) said('hwanggu', fillNames(dialogue.final.placeOrb, { orb: names[`${key}Orb`] }));
+  for (const [key] of REGIONS) said('carp', fillNames(missions.pond.place, { orb: names[`${key}Orb`] }));
 }
 
 // 링크 없이 열 때 쓰는 반 코드의 줄임말(지금은 class). 같은 크롬북에서 저장이 겹치니 쓰지 못하게 한다.
